@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aurum Market · búsqueda semántica y control de catálogo sobre Qdrant</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  @page apaisada { size: A4 landscape; margin: 14mm 15mm 14mm 15mm; }
+  .apaisada { page: apaisada; }
+  .apaisada figure { margin: 2mm 0 0; }
+  .apaisada figure img { width: 100%; max-height: 160mm; object-fit: contain; }
+  html { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.2pt; line-height: 1.42; color: #1d1d1b; }
+  body { margin: 0; }
+  h1 { font-family: "DejaVu Sans", sans-serif; font-size: 18pt; margin: 0 0 2mm; line-height: 1.2; }
+  h2 { font-family: "DejaVu Sans", sans-serif; font-size: 12.5pt; margin: 6mm 0 2mm; border-bottom: 0.4pt solid #9a9a94; padding-bottom: 1mm; break-after: avoid; }
+  h3 { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 2.2mm; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+  .subtitle { font-family: "DejaVu Sans", sans-serif; color: #55554f; font-size: 10pt; margin-bottom: 5mm; }
+  .summary { border-left: 2pt solid #5b7fa3; padding: 2mm 0 2mm 4mm; margin: 4mm 0 5mm; background: #f4f7fa; }
+  .summary p:last-child { margin-bottom: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3.5mm; font-family: "DejaVu Sans", sans-serif; font-size: 8.4pt; break-inside: avoid; }
+  th, td { border-bottom: 0.4pt solid #c9c9c3; padding: 1.1mm 1.6mm; text-align: left; vertical-align: top; }
+  th { border-bottom: 0.8pt solid #55554f; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.final td { font-weight: 600; background: #eef3f8; }
+  caption { caption-side: bottom; text-align: left; font-size: 8pt; color: #55554f; padding-top: 1.2mm; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; }
+  figure { margin: 3mm 0 4mm; break-inside: avoid; }
+  figure img { width: 100%; }
+  figcaption { font-size: 8pt; color: #55554f; margin-top: 1mm; font-family: "DejaVu Sans", sans-serif; }
+  .pend { background: #fff2a8; }
+  .page-break { break-before: page; }
+  .annex h2 { font-size: 11pt; }
+</style>
+</head>
+<body>
+
+<h1>Aurum Market: búsqueda semántica y control de catálogo</h1>
+<div class="subtitle">Bases de Datos Vectoriales · Actividad evaluable · Qdrant v1.18.2 en local · diciembre de 2026</div>
+
+<div class="summary">
+<p><strong>Resumen.</strong> Se ha construido un servicio de descubrimiento para un catálogo de 15.000 productos en español
+sobre Qdrant. La configuración final es híbrida: embeddings <code>multilingual-e5-small</code> calculados en CPU y BM25
+como vector sparse, fusionados por rango (RRF) dentro de Qdrant. Resuelve los dos recorridos pedidos: búsqueda semántica
+con top-k configurable y filtro de marca ejecutado dentro de la consulta, y detección de altas duplicadas con un candidato
+concreto. En desarrollo alcanza nDCG@10 = 0,601, MRR@10 = 0,891 y Recall@10 = 0,231, frente a 0,529 del baseline BM25 y
+0,556 del modelo denso solo, con latencia p50/p95 de 21/26 ms por consulta; el índice reproduce el 100 % del top-10 exacto
+en esas consultas.
+La ingesta y los 24 eventos de catálogo son idempotentes y quedan visibles por ID y por búsqueda. La regla de duplicados
+acierta los 14 casos de desarrollo, pero esos casos son todos fáciles, así que su recall en duplicados más difíciles no se
+puede estimar con estos datos. De los siete experimentos, el efecto más claro es el de los prefijos E5 (sin ellos nDCG
+cae a 0,373); ni el texto largo ni un modelo tres veces más lento compensan su coste.</p>
+</div>
+
+<h2>1. Problema y contrato del sistema</h2>
+<p>La búsqueda actual de Aurum Market depende de la coincidencia literal: quien describe una necesidad sin usar las palabras
+del título no encuentra el producto, y las altas que reordenan el título u omiten la marca se publican dos veces. El objetivo
+es un motor que funcione con recursos modestos, que se pueda mantener y que justifique cada decisión con datos. Quedan fuera
+la generación de respuestas y cualquier uso de un LLM en tiempo de ejecución.</p>
+<p>Los datos son un catálogo de 15.000 productos derivado del <em>Shopping Queries Dataset</em> (Amazon Science, Apache-2.0),
+8 consultas de desarrollo con 248 juicios ESCI, 12 consultas ciegas, 4 consultas con filtro de marca, 24 eventos de catálogo
+y 2 × 14 altas para la detección de duplicados. Antes de cualquier experimento se fijaron estas reglas, que no han cambiado entre ejecuciones:</p>
+<ul>
+  <li><strong>Relevancia.</strong> nDCG@10 con ganancia lineal E=3, S=2, C=1, I=0; un producto sin juicio cuenta como 0.
+  Para Recall@10 y MRR@10 son relevantes E y S: un sustituto resuelve la intención de compra, un complemento no. Se
+  informa además de la fracción del top-10 que tiene juicio (<code>judged@10</code>), para no confundir «sin juicio» con «irrelevante».</li>
+  <li><strong>Identidad.</strong> El ID de cada punto en Qdrant es el <code>record_id</code> del manifiesto (UUIDv5 del
+  <code>product_id</code>), comprobado en las 15.000 filas. Toda escritura es un <code>upsert</code> con ese ID.</li>
+  <li><strong>Nulos.</strong> Vacíos, <code>NaN</code> y la cadena <code>"nan"</code> pasan a <code>None</code> en el
+  payload; en el texto codificado el campo ausente se omite (nunca «Marca: .»). 659 productos no tienen marca.</li>
+  <li><strong>Métrica y score.</strong> Vectores con norma L2 = 1 y <code>Distance.COSINE</code>: el coseno coincide con el
+  producto escalar y Qdrant devuelve una <em>similitud</em> (mayor es mejor). El score de BM25 es de otra escala y nunca se compara numéricamente con el coseno.</li>
+</ul>
+
+<h2>2. Baseline y representación vectorial</h2>
+<p>El punto de partida es un baseline léxico interpretable, BM25 sobre título, marca y color. Las alternativas densas varían
+de una en una el texto codificado, los prefijos y el modelo, siempre con el mismo contrato de evaluación. Cada experimento
+guarda su configuración, sus métricas y los IDs recuperados en <code>outputs/experiments/&lt;run_id&gt;/</code>.</p>
+<p>Modos de texto: <code>title_meta</code> = «título. Marca: X. Color: Y» (omitiendo lo ausente); <code>title_meta_desc</code>
+añade hasta 400 caracteres de características; <code>full_clean</code> es el campo <code>text</code> completo sin HTML,
+emojis ni campos vacíos, hasta 1.000 caracteres. El modelo E5 se entrenó con los prefijos <code>query:</code> y
+<code>passage:</code>; el experimento E los quita para medir cuánto aportan en este caso.</p>
+
+<table>
+<thead><tr><th>Exp.</th><th>Recuperador</th><th>Texto</th><th class="n">nDCG@10</th><th class="n">Recall@10</th><th class="n">MRR@10</th><th class="n">judged@10</th><th class="n">Codificar catálogo</th><th class="n">p50 consulta</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>BM25</td><td>title_meta</td><td class="n">0,529</td><td class="n">0,177</td><td class="n">0,813</td><td class="n">0,55</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>B</td><td>e5-small</td><td>title_meta</td><td class="n">0,556</td><td class="n">0,223</td><td class="n">0,795</td><td class="n">0,55</td><td class="n">≈ 7 min</td><td class="n">18,8 ms</td></tr>
+<tr><td>C</td><td>e5-small</td><td>full_clean</td><td class="n">0,554</td><td class="n">0,227</td><td class="n">0,703</td><td class="n">0,58</td><td class="n">≈ 22 min</td><td class="n">18,8 ms</td></tr>
+<tr><td>D</td><td>e5-small</td><td>title_meta_desc</td><td class="n">0,584</td><td class="n">0,215</td><td class="n">0,813</td><td class="n">0,56</td><td class="n">≈ 19 min</td><td class="n">19,6 ms</td></tr>
+<tr><td>E</td><td>e5-small sin prefijos</td><td>title_meta</td><td class="n">0,373</td><td class="n">0,166</td><td class="n">0,591</td><td class="n">0,36</td><td class="n">≈ 6 min</td><td class="n">18,0 ms</td></tr>
+<tr><td>F</td><td>e5-base</td><td>title_meta</td><td class="n">0,563</td><td class="n">0,248</td><td class="n">0,917</td><td class="n">0,58</td><td class="n">≈ 22 min</td><td class="n">57,9 ms</td></tr>
+<tr class="final"><td>G</td><td>híbrido RRF</td><td>title_meta</td><td class="n">0,600</td><td class="n">0,231</td><td class="n">0,891</td><td class="n">0,60</td><td class="n">≈ 7 min</td><td class="n">20,0 ms</td></tr>
+</tbody>
+<caption>Tabla 1. Experimentos sobre las 8 consultas de desarrollo (catálogo completo, 4 CPU). En negrita, la configuración final. G combina en Qdrant el vector denso de B con BM25 sparse y reutiliza los vectores de B. La latencia es de punta a punta (codificar la consulta y buscar). La ejecución final de G, con los empates de RRF ordenados por <code>product_id</code>, da nDCG@10 = 0,601. Fuente: <code>outputs/tabla_experimentos.csv</code>.</caption>
+</table>
+
+<table>
+<thead><tr><th>Consulta</th><th class="n">A · BM25</th><th class="n">B · denso</th><th class="n">D · + desc.</th><th class="n">F · e5-base</th><th class="n">G · híbrido</th></tr></thead>
+<tbody>
+<tr><td>base tapizada 160x200 sin patas</td><td class="n">0,77</td><td class="n">0,69</td><td class="n">0,68</td><td class="n">0,72</td><td class="n">0,78</td></tr>
+<tr><td>botines marrones mujer tacon medio</td><td class="n">0,33</td><td class="n">0,33</td><td class="n">0,54</td><td class="n">0,37</td><td class="n">0,31</td></tr>
+<tr><td>convertibles 2 en 1 portátil tactil</td><td class="n">0,55</td><td class="n">0,67</td><td class="n">0,77</td><td class="n">0,49</td><td class="n">0,70</td></tr>
+<tr><td>cámaras bridge baratas</td><td class="n">0,16</td><td class="n">0,40</td><td class="n">0,35</td><td class="n">0,39</td><td class="n">0,45</td></tr>
+<tr><td>disfraz halloween talla grande hombre</td><td class="n">0,07</td><td class="n">0,09</td><td class="n">0,00</td><td class="n">0,31</td><td class="n">0,14</td></tr>
+<tr><td>estantes sin taladro habitacion</td><td class="n">0,68</td><td class="n">0,40</td><td class="n">0,35</td><td class="n">0,38</td><td class="n">0,61</td></tr>
+<tr><td>funda ipad air 4 sin tapa</td><td class="n">0,68</td><td class="n">0,88</td><td class="n">0,98</td><td class="n">0,85</td><td class="n">0,82</td></tr>
+<tr><td>lentejas sin gluten</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td></tr>
+</tbody>
+<caption>Tabla 2. nDCG@10 por consulta de desarrollo. Fuente: <code>outputs/experiments/&lt;run_id&gt;/metrics.json</code>.</caption>
+</table>
+
+<p><strong>Prefijos (E).</strong> Quitar <code>query:</code> y <code>passage:</code> baja nDCG@10 de 0,556 a 0,373 y MRR@10 de
+0,795 a 0,591. Empeora 5 de las 8 consultas: «estantes sin taladro» cae a 0 y «lentejas sin gluten», que todas las demás
+configuraciones resuelven perfectamente, a 0,60. Es el efecto más grande del estudio: el modelo necesita saber qué lado es
+la consulta y cuál el documento.</p>
+<p><strong>Texto largo (C, D).</strong> Añadir la descripción o el texto completo no produce una mejora estable. C empata en media
+con B, pero hunde «estantes sin taladro» a 0,14. D sube a 0,584 con 3 consultas ganadas y 4 perdidas, y casi toda la ganancia
+viene de «botines» (+0,22). A cambio, codificar el catálogo pasa de 7 a 19-22 min, y cada alta o actualización también se
+encarece. No compensa.</p>
+<p><strong>Modelo mayor (F).</strong> e5-base (768 dimensiones) obtiene el mejor MRR@10 (0,917) y el mejor Recall@10 (0,248), y
+es el único que mejora algo la consulta del disfraz, pero su nDCG@10 (0,563) apenas se separa de B. Triplica el tiempo de
+codificación del catálogo y el de cada consulta (p50 = 58 ms frente a 19 ms), casi todo en el modelo: la búsqueda en Qdrant solo
+pasa de 3,2 a 4,3 ms.</p>
+<p><strong>Híbrido (G).</strong> Qdrant ejecuta en la misma petición dos búsquedas: HNSW sobre el vector denso de B y BM25 sobre
+un vector sparse. Después las fusiona por posición con <em>Reciprocal Rank Fusion</em>, a partir de 50 candidatos por rama. No hay
+que calibrar pesos, porque RRF no compara el coseno con la puntuación BM25, que tienen escalas distintas. Es el mejor en
+nDCG@10 (0,600) y en judged@10 (0,60). Frente a B mejora 5 consultas y pierde 2 (botines −0,02, funda iPad −0,06). La mejora
+más grande está donde el modelo denso falla y BM25 acierta: «estantes sin taladro» pasa de 0,40 a 0,61 (caso 1 de la sección 6).
+Reutiliza los vectores de B, así que no añade tiempo de codificación, y la búsqueda pasa de 3,2 a 4,4 ms.</p>
+<p>Con 8 consultas ninguna diferencia es estadísticamente significativa, y por eso la elección no se basa solo en la media.
+También cuentan el coste y el comportamiento por consulta. G es la configuración final: tiene la mejor media, la mejora más
+repartida, corrige un fallo identificado y cuesta un milisegundo más por consulta. Con G, MRR@10 = 0,891: el primer resultado
+relevante suele ser el primero o el segundo. Recall@10 = 0,23 parece bajo, pero la mayoría de las consultas tiene entre 30 y 39
+productos relevantes (E o S) y el corte en 10 no puede recogerlos todos: el máximo alcanzable, de media, es 0,52. Solo el 60 %
+del top-10 tiene juicio, así que nDCG es una cota inferior: un resultado correcto sin juicio cuenta como irrelevante.</p>
+
+<h2>3. Índice y base de datos vectorial</h2>
+<h3>3.1 Motor y esquema</h3>
+<p>Se usa Qdrant v1.18.2 en Docker, con un volumen con nombre (<code>aurum-qdrant-data</code>) y el SDK nativo
+<code>qdrant-client</code>, sin capas intermedias. Es local, no tiene coste y deja configurar explícitamente el índice HNSW,
+el único índice denso que ofrece; no hay IVF. La colección <code>aurum_products</code> tiene dos vectores con nombre:
+<code>dense</code>, de 384 dimensiones con <code>Distance.COSINE</code>, y <code>bm25</code>, sparse, con
+<code>Modifier.IDF</code>. El cliente guarda en el vector sparse la parte de frecuencia de término de BM25 (k1 = 1,2; b = 0,75),
+y Qdrant calcula el IDF al consultar, así que las altas y las bajas no obligan a recalcular el resto del catálogo. Tiene índices
+de payload <code>keyword</code> para <code>brand</code>,
+<code>brand_norm</code> y <code>product_id</code>, <code>bool</code> para <code>active</code> e <code>integer</code> para
+<code>catalog_version</code>. Los índices de payload se crean <em>antes</em> de ingerir, para que el grafo HNSW se construya
+sabiendo qué campos se filtran. Si la colección ya existe con otra dimensión o métrica, o sin el vector sparse que exige el
+modo híbrido, el sistema se niega a escribir (código de salida 4) en lugar de mezclar dos espacios vectoriales; hay que
+reconstruirla de forma explícita.</p>
+
+<h3>3.2 Ingesta</h3>
+<p>La ingesta codifica el catálogo, guarda los vectores en una caché <code>.npy</code> asociada a la huella de la configuración
+y escribe en lotes de 256 con <code>wait=true</code>. Antes de aceptar consultas espera a que el recuento exacto sea 15.000, los
+vectores indexados sean 15.000 y el estado sea <code>green</code>. Al ser un <code>upsert</code> con ID determinista, repetir la
+ingesta reescribe los mismos puntos y no cambia el recuento. Codificar el catálogo con e5-small en 4 CPU cuesta 420 s; escribirlo
+en Qdrant con los dos vectores, 9,6 s, y Qdrant tarda 8 s más en terminar de indexar (30.000 vectores indexados: 15.000 densos
+y 15.000 sparse).</p>
+<p>La idempotencia se comprobó sobre el catálogo completo en una colección aparte (<code>make reingest-check</code>), porque la
+colección final ya tiene aplicados los eventos: reingerir allí el catálogo original devolvería las bajas y desharía las
+actualizaciones, un cambio de estado legítimo que no mide la idempotencia. Se hicieron tres pasadas, dos con lotes de 256 y una
+con lotes de 100. El recuento pasó de 0 a 15.000 y se mantuvo en 15.000 en las otras dos, y la huella del estado (ID, versión,
+título y estado activo de los 15.000 puntos) fue idéntica tras las tres. El resultado no depende del tamaño de lote. La prueba
+se repitió con la configuración híbrida final.</p>
+
+<h3>3.3 Configuración HNSW y fidelidad frente al oráculo exacto</h3>
+<p>Para separar la pérdida del índice del error del modelo se comparó el top-10 del HNSW con un oráculo exacto, un producto
+escalar en NumPy sobre los mismos vectores, en 208 consultas: las 8 de desarrollo y 200 títulos del catálogo elegidos al azar.
+El modo <code>exact=True</code> de Qdrant coincide al 100 % con ese oráculo.</p>
+
+<table>
+<thead><tr><th class="n">hnsw_ef</th><th class="n">m = 4</th><th class="n">m = 8</th><th class="n">m = 16</th><th class="n">mínimo por consulta (m = 16)</th></tr></thead>
+<tbody>
+<tr><td class="n">≤ 10</td><td class="n">0,469</td><td class="n">0,670</td><td class="n">0,801</td><td class="n">0,0</td></tr>
+<tr><td class="n">32</td><td class="n">0,674</td><td class="n">0,875</td><td class="n">0,923</td><td class="n">0,0</td></tr>
+<tr><td class="n">64</td><td class="n">0,785</td><td class="n">0,927</td><td class="n">0,969</td><td class="n">0,0</td></tr>
+<tr class="final"><td class="n">128</td><td class="n">0,870</td><td class="n">0,967</td><td class="n">0,992</td><td class="n">0,7</td></tr>
+<tr><td class="n">256</td><td class="n">0,924</td><td class="n">0,986</td><td class="n">0,997</td><td class="n">0,8</td></tr>
+</tbody>
+<caption>Tabla 3. Recall@10 del HNSW frente al oráculo exacto (208 consultas, ef_construct = 128; 64 para m = 4). Con ef = 4 y ef = 8 el resultado es idéntico porque Qdrant usa como mínimo ef = k = 10. Fuente: <code>outputs/fidelidad_ann.csv</code>.</caption>
+</table>
+
+<p>Se eligió m = 16 y <code>hnsw_ef</code> = 128. Con ef = 64 la media parece suficiente (0,969), pero el mínimo es 0: hay
+consultas para las que el grafo no encuentra ninguno de los vecinos exactos (caso 3 de la sección 6). Con ef = 128 la media es
+0,992 y lo que se pierde son casi empates o vecinos ya irrelevantes. Subir a 256 apenas mejora. El coste de búsqueda es plano
+entre 4 y 5 ms en todo el barrido: con 15.000 vectores domina el coste fijo de cada petición HTTP, no el recorrido del grafo. Las
+cuatro consultas filtradas obtienen 1,0 en todas las combinaciones, porque cada marca filtrada tiene pocos productos (de 30 a 295)
+y Qdrant los recorre enteros con el índice de payload en lugar de usar el grafo.</p>
+<p>El barrido mide la rama densa, que es la única aproximada del modo híbrido: la búsqueda sparse se resuelve con un índice
+invertido y es exacta. En la colección final, el top-10 híbrido coincide al 100 % con el obtenido con <code>exact=True</code> en
+la rama densa. Queda un efecto menor: la rama densa trae 50 candidatos por HNSW, y a esa profundidad dos construcciones del grafo
+no devuelven exactamente los mismos vecinos. Entre dos reconstrucciones seguidas, las métricas fueron idénticas y 118 de las 120
+posiciones de los rankings ciegos coincidieron; en las otras dos se intercambian los puestos 9 y 10 de una consulta.</p>
+
+<h2>4. Recuperación</h2>
+<p>Todas las rutas usan una única interfaz (<code>search.py</code>) que recibe consulta, <code>top_k</code>, una marca
+opcional y el modo exacto, y devuelve <code>SearchResult(product_id, rank, título, marca, color, catalog_version, score,
+score_kind)</code>. El modo híbrido devuelve como score la puntuación RRF (<code>rrf_fusion_score</code>), que solo sirve para
+ordenar. Como RRF puntúa por posición, son frecuentes los empates exactos, y Qdrant no fija su orden: se piden 10 candidatos de
+más y los empates se ordenan por <code>product_id</code>, para que el ranking sea reproducible. El filtro de marca es un
+<code>Filter</code> de Qdrant que viaja dentro de <code>query_points</code> y se aplica en las dos ramas antes de fusionar, no
+un post-filtrado del top-10. La prueba más directa está en las consultas de Apple y Samsung: ninguno de los 10 primeros resultados
+sin filtro es de esa marca, y aun así la consulta filtrada devuelve 10 resultados de la marca correcta. Un post-filtrado habría
+devuelto una lista vacía. Las cuatro consultas filtradas devuelven 10 resultados, todos de la marca pedida e idénticos al oráculo
+exacto filtrado. Los fallos se tratan de forma explícita: si Qdrant no responde, la CLI termina con el código 3; si la colección no
+existe, está vacía o es incompatible, con el código 4; un filtro sin resultados devuelve una lista vacía con un aviso, nunca resultados de otra marca.</p>
+<p>La latencia se midió en esta máquina (4 CPU, Qdrant local en Docker) con 10 consultas de calentamiento y 20 repeticiones de
+cada una de las 8 consultas de desarrollo en orden aleatorio (semilla 7, 160 muestras). De punta a punta: p50 = 20,8 ms y
+p95 = 25,8 ms. De ese tiempo, codificar la consulta cuesta 16,2 / 21,1 ms y la búsqueda híbrida en Qdrant 4,5 / 5,0 ms. El
+cuello de botella es el modelo, no la base de datos. Estas cifras describen esta ejecución y no sirven para comparar proveedores.</p>
+<p>Las 12 consultas ciegas son 4 intenciones con 3 formulaciones cada una (directa, de contexto y semántica). El solapamiento
+del top-10 entre formulaciones de la misma intención es bajo (de 0,0 a 0,6; 0,24 de media). El modelo es sensible a cómo se escribe la
+consulta, lo que coincide con los fallos de representación de la sección 6.</p>
+
+<h2>5. Operaciones y control de catálogo</h2>
+<h3>5.1 Eventos</h3>
+<p>Los 24 eventos se aplican en orden de <code>sequence</code>. Una actualización y un alta son el mismo <code>upsert</code>
+con ID determinista, y una baja es un <code>delete</code> por ID. El efecto se clasifica leyendo antes el punto: 8 altas,
+8 actualizaciones y 8 bajas. El proceso se ejecuta dos veces seguidas. La segunda pasada reescribe los mismos 16 puntos y las
+8 bajas no hacen nada; el hash del estado de los productos afectados es idéntico tras cada pasada y el recuento se mantiene en
+15.000, que es el esperado. Cada evento se verifica por dos rutas de lectura: por ID (el punto existe con la versión nueva o ha
+desaparecido) y por búsqueda (el título revisado sale primero y el producto borrado no aparece). Los 24 eventos se verificaron
+al primer intento.</p>
+
+<h3>5.2 Altas duplicadas</h3>
+<p>Qdrant genera los 5 candidatos más próximos a la ficha nueva, codificada como <code>passage:</code>. Un candidato pasa si
+su coseno es ≥ τ y la similitud léxica de títulos (<code>token_set_ratio</code>) es ≥ λ. Se predice duplicado si pasa alguno
+y se señala el que pasa con mayor similitud léxica. τ y λ se calibran solo con las 14 altas de desarrollo: se maximiza F1 y,
+entre los puntos empatados, se elige el que deja más margen frente a los casos de desarrollo. La regla usa solo el vector
+denso: el coseno tiene una escala fija con la que se puede fijar un umbral, mientras que la puntuación RRF depende de la
+posición y no.</p>
+<table>
+<thead><tr><th>Regla (desarrollo, 14 casos)</th><th class="n">Precisión</th><th class="n">Recall</th><th class="n">F1</th><th class="n">F1 leave-one-out</th></tr></thead>
+<tbody>
+<tr><td>Solo score, top-1</td><td class="n">0,857</td><td class="n">0,857</td><td class="n">0,857</td><td class="n">—</td></tr>
+<tr><td>Score + léxica, top-1 (τ = 0,885, λ = 1,0)</td><td class="n">1,0</td><td class="n">0,857</td><td class="n">0,923</td><td class="n">0,857</td></tr>
+<tr class="final"><td>Top-5 + selección léxica (τ = 0,955, λ = 0)</td><td class="n">1,0</td><td class="n">1,0</td><td class="n">1,0</td><td class="n">1,0</td></tr>
+</tbody>
+<caption>Tabla 4. Variantes de la regla de duplicados. Fuente: <code>outputs/duplicados_desarrollo.json</code>.</caption>
+</table>
+<p>Mirar más allá del primer candidato resolvió el único caso difícil: unas mallas NIKE en talla S cuyo vecino más cercano era la
+misma malla en talla XL, empatada en coseno con la referencia (0,995735 frente a 0,995697). El embedding no distingue la talla;
+el título sí. Con solo el top-1, la calibración tenía que exigir λ = 1,0 para no señalar el producto equivocado, lo que habría
+dejado escapar cualquier duplicado con una palabra cambiada.</p>
+<p>Los dos tipos de error no cuestan lo mismo. Un falso positivo frena una alta legítima y obliga a revisarla a mano: es un coste
+operativo acotado. Un falso negativo publica un duplicado, que divide reseñas y stock y empeora la búsqueda: es un coste que se
+acumula. Señalar el producto equivocado se cuenta a la vez como falso positivo y como falso negativo, porque manda revisar contra
+la ficha incorrecta. <strong>Limitación:</strong> los 7 duplicados de desarrollo tienen score top-1 ≥ 0,978 y las 7 altas nuevas
+≤ 0,931, así que el conjunto es fácilmente separable y no informa sobre duplicados con la marca omitida o la descripción reescrita.
+En evaluación la regla se aplicó sin reajustar nada y predice 1 duplicado de 14. Los IDs de evaluación llevan el prefijo
+<code>EVAL-DUP</code> o <code>EVAL-NEW</code>; se han ignorado a propósito y no han intervenido en ninguna decisión.</p>
+
+<h2>6. Atribución de errores</h2>
+<p>Para cada fallo, el HNSW se compara con el modo exacto de Qdrant sobre la misma colección: si coinciden, el índice no ha perdido
+nada y el error está antes. Los casos de representación se analizan en la rama densa (configuración B), que es donde nacen, y
+se indica cuánto los corrige el híbrido final. La evidencia se regenera con <code>make errors</code>.</p>
+<table>
+<thead><tr><th>#</th><th>Caso</th><th>Capa</th><th>Evidencia</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>«estantes sin taladro habitacion»</td><td>Representación</td><td>HNSW = exacto. nDCG denso 0,40 (BM25: 0,68; híbrido: 0,61). Los 3 primeros vecinos exactos son «La buena cocina sin sal», «McFly - Nowhere Left To Run» y «Máscaras sin nombre».</td></tr>
+<tr><td>2</td><td>«disfraz halloween talla grande hombre»</td><td>Representación (y juicios)</td><td>HNSW = exacto. nDCG denso 0,09 (híbrido: 0,14). Disfraces de mujer y de niña; 9 de los 10 resultados sin juicio.</td></tr>
+<tr><td>3</td><td>«Apple iPhone 7 128GB - Oro Rosa…»</td><td>Índice</td><td>ef = 64: 0 de 10 vecinos exactos, la búsqueda acaba entre libros y Blu-ray (0,865). ef = 128: 10 de 10.</td></tr>
+<tr><td>4</td><td>FILTER-002, marca Apple</td><td>Datos</td><td>El filtro cumple, pero el 4.º resultado es «Altavoz portátil Beats Pill+», etiquetado <code>brand = Apple</code>.</td></tr>
+<tr><td>5</td><td>Lote de 3.000 puntos con <code>wait=False</code></td><td>Consistencia</td><td>Confirmado en 0,99 s; 0 de 3.000 legibles justo después; todos visibles a los 60 ms.</td></tr>
+</tbody>
+<caption>Tabla 5. Fallos representativos por capa. Fuente: <code>outputs/atribucion_errores.json</code>.</caption>
+</table>
+<p><strong>Representación.</strong> En el caso 1 el modelo trata «sin» como una palabra con contenido y premia títulos cortos que
+la contienen o que apenas tienen información. Los estantes correctos aparecen justo detrás (puestos 4 a 8), con un score de 0,859
+frente al 0,872 del primero. BM25 gana porque exige coincidencia con «estantes» y «taladro», y por eso el híbrido recupera
+buena parte de la consulta. En el caso 2 el modelo capta
+«disfraz halloween», pero ignora «hombre» y «talla grande». Este caso también muestra un límite de la evaluación: de 16 juicios,
+el único Exact es una blusa de mujer, y 9 de los 10 resultados no tienen juicio. Aquí BM25 tampoco ayuda (0,07): el fallo
+sigue abierto en la configuración final.</p>
+<p><strong>Índice.</strong> En el caso 3 el vecino exacto es correcto, así que el modelo no tiene la culpa. Con ef = 64, la
+búsqueda voraz por el grafo se queda en otra región y nunca llega al grupo de los iPhone; con 128 sí llega. En las 208 consultas,
+con ef = 128 el grafo pierde 16 elementos en 11 consultas, todos casi empates (como mucho 0,013 por encima del 10.º devuelto) o
+vecinos ya irrelevantes. En esta configuración el índice no resta calidad al ranking.</p>
+<p><strong>Datos.</strong> En el caso 4 el filtro hace exactamente lo que se le pide. El problema es que el metadato de marca mezcla
+marca comercial (Beats) y empresa matriz (Apple). Se comprobó que no hay variantes de escritura de las cuatro marcas filtradas que el
+filtro de igualdad deje fuera. Un filtro no corrige un dato mal etiquetado.</p>
+<p><strong>Consistencia.</strong> En el caso 5, con <code>wait=False</code> Qdrant confirma un lote antes de que sea legible. Por eso
+la ingesta y los eventos usan <code>wait=true</code> y comprueban recuento, lectura por ID y búsqueda antes de dar una operación por
+hecha. Con esa política no se ha observado ninguna lectura desfasada.</p>
+
+<div class="apaisada">
+<h2>7. Arquitectura final</h2>
+<figure>
+  <img src="arquitectura.svg" alt="Diagrama de arquitectura">
+  <figcaption>Figura 1. Ingesta (arriba), colección en Qdrant, interfaz común de búsqueda, recorridos y artefactos. Las flechas azules son operaciones sobre Qdrant. Fuente: <code>informe/arquitectura.dot</code>.</figcaption>
+</figure>
+</div>
+<p>El código separa datos (<code>data.py</code>, <code>text.py</code>), embeddings (<code>embeddings.py</code>), almacenamiento
+(<code>store.py</code>), búsqueda (<code>search.py</code>) y evaluación (<code>metrics.py</code>, <code>evaluation.py</code>,
+<code>analysis.py</code>), con una CLI y un <code>Makefile</code> como único punto de entrada. El recorrido principal es
+<code>make setup up all</code>. Todo recurso lleva el prefijo <code>aurum_</code>, y borrar exige
+<code>AURUM_ALLOW_CLEANUP=true</code>; sin esa variable, la limpieza se niega. No hay credenciales: Qdrant local no usa clave y
+<code>.env.example</code> no contiene secretos. Hay 100 tests que no cargan el modelo y tardan unos 15 s; cubren IDs, batching,
+idempotencia, filtros frente a un oráculo filtrado, los 24 eventos, el formato de resultados, las métricas calculadas a mano, la
+regla de duplicados, el orden determinista de los empates y la seguridad del borrado.</p>
+
+<h2>8. Decisión recomendada y crecimiento del catálogo</h2>
+<p>Configuración recomendada (<code>config/final.yaml</code>): búsqueda híbrida en Qdrant, con
+<code>multilingual-e5-small</code> sobre título, marca y color con prefijos E5, vectores normalizados y coseno, y BM25 como vector
+sparse con IDF calculado por Qdrant, fusionados con RRF a partir de 50 candidatos por rama. HNSW con m = 16, ef_construct = 128 y
+<code>hnsw_ef</code> = 128. Filtro de marca con índice de payload, aplicado en las dos ramas. Duplicados sobre el vector denso,
+con los 5 primeros candidatos, coseno ≥ 0,955 y selección léxica, enviando los positivos a revisión manual en lugar de bloquear
+la alta.</p>
+<p>Se descartan e5-base, que triplica la latencia sin mejorar nDCG de forma apreciable, y el texto largo, que triplica el coste de
+codificar sin una mejora estable. Los prefijos E5 son imprescindibles. La decisión se apoya en 8 consultas: antes de producción hay
+que confirmarla con más juicios, sobre todo la ventaja del híbrido, que en dos consultas empeora al modelo denso.</p>
+<p>Qué cambiaría al crecer el catálogo:</p>
+<ul>
+  <li><strong>Memoria.</strong> 15.000 × 384 floats ocupan unos 23 MB. A millones de productos conviene cuantizar a int8 (unas
+  4 veces menos memoria) con rescoring sobre los vectores originales en disco, y medir de nuevo la fidelidad.</li>
+  <li><strong>Índice.</strong> El barrido de fidelidad debe repetirse al crecer: el ef necesario aumenta con el tamaño del grafo,
+  y las marcas grandes dejarán de resolverse por recorrido completo, así que el filtro pasará a depender del grafo filtrable.</li>
+  <li><strong>Ingesta.</strong> Codificar en CPU (420 s por 15.000 productos) es el cuello de botella: hace falta codificar solo las
+  altas y actualizaciones (la caché por huella ya lo permite) o usar GPU para las recodificaciones completas.</li>
+  <li><strong>Distribución.</strong> Un solo nodo basta para 15.000 productos. Si el volumen o el tráfico dejan de caber en una
+  máquina, Qdrant en modo clúster reparte la colección en <em>shards</em> (<code>shard_number</code>), que reparten los datos y
+  paralelizan cada búsqueda, y en réplicas (<code>replication_factor</code>), que aportan disponibilidad y capacidad de lectura.
+  Ambos se fijan al crear la colección, así que conviene dimensionarlos antes de la ingesta.</li>
+  <li><strong>Cambios de modelo.</strong> Hoy el sistema se niega a escribir en una colección con otra dimensión o métrica. Para
+  cambiar de modelo sin cortar el servicio, el siguiente paso es versionar la colección (<code>aurum_products_v2</code>),
+  ingerirla y evaluarla en paralelo (métricas, fidelidad y eventos) y, cuando pase, mover un <em>alias</em> de colección de forma
+  atómica. Las consultas apuntan al alias y la versión anterior se conserva para volver atrás.</li>
+  <li><strong>Datos.</strong> Normalizar la marca (marca comercial frente a empresa matriz) antes de exponerla como filtro.</li>
+  <li><strong>Duplicados.</strong> Etiquetar duplicados difíciles (marca omitida, descripción reescrita) para poder calibrar el recall,
+  que hoy no se puede medir.</li>
+  <li><strong>Evaluación.</strong> Ampliar los juicios: con 8 consultas y un 60 % del top-10 juzgado, solo se pueden detectar
+  diferencias grandes entre configuraciones.</li>
+</ul>
+
+<div class="annex page-break">
+<h2>Anexo A. Reproducción</h2>
+<table>
+<thead><tr><th>Comando</th><th>Qué hace</th><th class="n">Tiempo (4 CPU)</th></tr></thead>
+<tbody>
+<tr><td><code>make setup up</code></td><td>Dependencias (uv) y Qdrant en Docker</td><td class="n">≈ 3 min la primera vez</td></tr>
+<tr><td><code>make all</code></td><td>validate, ingest, eval, events y dups sobre el catálogo completo</td><td class="n">≈ 8-9 min sin caché; 1,5 min con caché</td></tr>
+<tr><td><code>AURUM_ALLOW_CLEANUP=true make rebuild</code></td><td>Borra y recrea <code>aurum_products</code> (p. ej. al cambiar de modelo o de modo)</td><td class="n">≈ 30 s con caché</td></tr>
+<tr><td><code>make experiments</code></td><td>Experimentos A–G y tabla comparativa</td><td class="n">≈ 51 min</td></tr>
+<tr><td><code>make reingest-check</code></td><td>Tres ingestas completas en una colección aparte</td><td class="n">≈ 1,5 min</td></tr>
+<tr><td><code>make fidelity</code></td><td>Barrido HNSW frente al oráculo exacto</td><td class="n">≈ 2 min</td></tr>
+<tr><td><code>make errors</code></td><td>Atribución de errores</td><td class="n">≈ 1 min</td></tr>
+<tr><td><code>make test</code></td><td>100 tests</td><td class="n">≈ 15 s</td></tr>
+</tbody>
+</table>
+<p>Entorno de las mediciones: Python 3.12.14, Linux 6.8 x86_64, 4 CPU sin GPU, qdrant-client 1.18, servidor Qdrant 1.18.2,
+sentence-transformers 5.7.0. Configuración final: <code>config/final.yaml</code>.</p>
+</div>
+
+</body>
+</html>

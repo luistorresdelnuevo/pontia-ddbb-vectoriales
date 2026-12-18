@@ -1,0 +1,38 @@
+{
+  "collection": "aurum_products",
+  "created": false,
+  "hybrid_sparse_bm25": true,
+  "count_before": 15000,
+  "points_written": 15000,
+  "count_after": 15000,
+  "expected": 15000,
+  "encode_seconds": 419.87,
+  "ingest_seconds": 13.26,
+  "status": {
+    "collection": "aurum_products",
+    "status": "green",
+    "optimizer_status": "ok",
+    "points_count": 15000,
+    "indexed_vectors_count": 30000,
+    "segments_count": 2,
+    "hnsw_config": {
+      "m": 16,
+      "ef_construct": 128,
+      "full_scan_threshold": 1000,
+      "max_indexing_threads": 0,
+      "on_disk": false,
+      "payload_m": null,
+      "inline_storage": null
+    },
+    "payload_schema": {
+      "product_id": "keyword",
+      "brand_norm": "keyword",
+      "catalog_version": "integer",
+      "brand": "keyword",
+      "active": "bool"
+    },
+    "exact_count": 15000,
+    "wait_seconds": 12.155,
+    "wait_attempts": 13
+  }
+}

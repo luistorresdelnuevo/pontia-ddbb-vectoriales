@@ -1,0 +1,37 @@
+# Configuración de la ejecución final (make all).
+# Experimento G: denso e5-small (título + marca + color) + BM25 sparse en Qdrant, fusión RRF.
+# Elegido por mejor nDCG@10 (0,600) con el mismo coste de codificación que B (ver la sección 2 del informe).
+run_id: final
+retriever: dense
+catalog: full
+collection: aurum_products
+text_mode: title_meta
+ingest_batch_size: 256
+min_relevant_grade: 2
+
+embedding:
+  model_id: intfloat/multilingual-e5-small
+  query_prefix: "query: "
+  doc_prefix: "passage: "
+  normalize: true
+  batch_size: 64
+  max_seq_length: 128
+
+index:
+  distance: cosine
+  hnsw_m: 16
+  ef_construct: 128
+  full_scan_threshold: 1000
+  indexing_threshold: 1000
+  quantization: none
+
+search:
+  hnsw_ef: 128
+  top_k: 10
+  hybrid: true
+  fusion: rrf
+  prefetch_limit: 50
+
+dedup:
+  candidates: 5
+  strip_seller_suffix: true

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aurum"
+version = "1.0.0"
+description = "Aurum Market: búsqueda semántica y control de catálogo sobre Qdrant"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "qdrant-client>=1.18,<1.19",
+    "sentence-transformers>=5.2,<6",
+    "torch>=2.4",
+    "numpy>=2.0,<3",
+    "pandas>=2.2,<3",
+    "pyyaml>=6,<7",
+    "python-dotenv>=1.1,<2",
+    "rank-bm25>=0.2.2,<0.3",
+    "rapidfuzz>=3.9,<4",
+    "matplotlib>=3.9,<4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+aurum = "aurum.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aurum"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["qdrant: requiere un Qdrant en marcha (make up)"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

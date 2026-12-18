@@ -1,0 +1,579 @@
+{
+  "count_before": 15000,
+  "count_after_first_pass": 15000,
+  "count_after_second_pass": 15000,
+  "expected_count": 15000,
+  "snapshot_hash_first": "3513fc73656d095823c6caf4fe3a3874d919fbdb8a33dec34d6cdda8bef99ec1",
+  "snapshot_hash_second": "3513fc73656d095823c6caf4fe3a3874d919fbdb8a33dec34d6cdda8bef99ec1",
+  "idempotent": true,
+  "state_matches_expected": true,
+  "mismatches": [],
+  "effects_first_pass": {
+    "insert": 8,
+    "update": 8,
+    "delete": 8
+  },
+  "effects_second_pass": {
+    "update": 16,
+    "delete_noop": 8
+  },
+  "all_visibility_checks_ok": true,
+  "visibility_checks": [
+    {
+      "event_id": "EVT-001",
+      "operation": "UPSERT",
+      "product_id": "B000G3T55M",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "NIKE Legasee Legging Swoosh Pantalones Deportivos, Mujer, Negro (Black/White 011), S - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0018,
+      "id_attempts": 1,
+      "search_visible_s": 0.004,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-002",
+      "operation": "UPSERT",
+      "product_id": "B07NV4L2W5",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "Interruptor Universal Inteligente con Wi-Fi, con Control Remoto Meross App. Compatible con Alexa, Google Assistant y SmartThings. Modelo MSS710, Paquete de 4. - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0019,
+      "id_attempts": 1,
+      "search_visible_s": 0.0033,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-003",
+      "operation": "UPSERT",
+      "product_id": "B00BEFAR80",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "Gel de contacto 250g. axion | Mejora la conductividad de los electrodos TENS y EMS bien usados o de caucho | Gel conductor para electrodos de caucho o parches - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0019,
+      "id_attempts": 1,
+      "search_visible_s": 0.0034,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-004",
+      "operation": "UPSERT",
+      "product_id": "B076HKFZ8N",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "Teka - Campana Extractora, Touch Control y Motor ECOPOWER, Modelo DLH 986, Negro, 67 x 90 x 48 cm - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0019,
+      "id_attempts": 1,
+      "search_visible_s": 0.0036,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-005",
+      "operation": "UPSERT",
+      "product_id": "B07JYHSK27",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "G-Shock [Casio] de CASIO Frogman 35 Aniversario océano de Magma Solar de Radio GWF-1035F-1JR Hombres - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.002,
+      "id_attempts": 1,
+      "search_visible_s": 0.0033,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-006",
+      "operation": "UPSERT",
+      "product_id": "B07N379P73",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "MOMBEBE COSLAND Traje Cocinero Niño Halloween Conjunto de Camiseta Manga Larga 2 Años Blanco - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0035,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-007",
+      "operation": "UPSERT",
+      "product_id": "B08JCQP3JW",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "2 Piezas Delantal Infantil Pintura, Bata Impermeable Niño, Blusón Babero con Bolsillos De Manga 3 Larga para 5-10 Niños Dibujar de Arte Escolar, Azul & Rojo (Medio) - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0018,
+      "id_attempts": 1,
+      "search_visible_s": 0.0035,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-008",
+      "operation": "UPSERT",
+      "product_id": "B077FZDNJ2",
+      "expected": "visible_v2",
+      "ok": true,
+      "probe_title": "Bedsure Manta Cama 90 Invierno - Manta Sofa Grande Polar Reversible de Franela y Sherpa, Manta Sofa Gruesa 150x200 cm de Microfibra Suave y Borreguito, Gris - ficha revisada",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0033,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-009",
+      "operation": "DELETE",
+      "product_id": "B081JP8CC6",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "Joyfeel Buy Bolsa para portátil de 15,6 pulgadas, impermeable, impermeable, para portátil, de negocios, multifuncional, color rosa",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0016,
+      "id_attempts": 1,
+      "search_visible_s": 0.0034,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-010",
+      "operation": "DELETE",
+      "product_id": "B07GWRF23V",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "Sudaderas Capucha para Mujer, BBestseller Suéter de Doble Capa de Lana Polar Top Cardigan Tejido Sudaderas para Mujer Blusa Camiseta Tops Otoño e Invierno",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0033,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-011",
+      "operation": "DELETE",
+      "product_id": "B07XZBXCNB",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "Olympus OM-D E-M5 Mark III vídeo Juego",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0035,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-012",
+      "operation": "DELETE",
+      "product_id": "B07S7B3SN2",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "HANEU Motocicleta Amortiguador Anti-robo de bloqueo para Yamaha Xmax 125, 250, 300, 400 Nmax 125 155 Aerox PCX 125 de 155 Forza 300 (Oro)",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0016,
+      "id_attempts": 1,
+      "search_visible_s": 0.003,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-013",
+      "operation": "DELETE",
+      "product_id": "8417441271",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "Batman: El contraataque del Caballero Oscuro (Tercera edición) (Grandes autores Batman: Frank Miller)",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0028,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-014",
+      "operation": "DELETE",
+      "product_id": "B00JOH9FRO",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "Revlon Professional UniqOne Champú y Acondicionador 1000 ml",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0016,
+      "id_attempts": 1,
+      "search_visible_s": 0.0033,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-015",
+      "operation": "DELETE",
+      "product_id": "B07RL2XB4V",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "IKEA RIGGA Perchero Burro para Ropa",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0016,
+      "id_attempts": 1,
+      "search_visible_s": 0.0032,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-016",
+      "operation": "DELETE",
+      "product_id": "B01JADTEKE",
+      "expected": "ausente",
+      "ok": true,
+      "probe_title": "oodji Ultra Hombre Pantalones de Algodón con 5 Bolsillos, Azul, 40",
+      "rank_in_search_by_title": null,
+      "id_visible_s": 0.0016,
+      "id_attempts": 1,
+      "search_visible_s": 0.0032,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-017",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-001",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Taladro inalámbrico compacto 24 V con dos baterías",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0034,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-018",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-002",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Silla ergonómica de oficina con apoyo lumbar ajustable",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.002,
+      "id_attempts": 1,
+      "search_visible_s": 0.0034,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-019",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-003",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Soporte universal de ventana para aire acondicionado portátil",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0016,
+      "id_attempts": 1,
+      "search_visible_s": 0.0033,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-020",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-004",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Televisor compacto de 28 pulgadas para cocina",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0031,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-021",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-005",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Funda trasera para iPad Air 4 con pantalla descubierta",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0016,
+      "id_attempts": 1,
+      "search_visible_s": 0.0031,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-022",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-006",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Estantería adhesiva para dormitorio sin agujeros",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0033,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-023",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-007",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Cámara bridge económica con zoom óptico de largo alcance",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.003,
+      "search_attempts": 1
+    },
+    {
+      "event_id": "EVT-024",
+      "operation": "UPSERT",
+      "product_id": "AURUM-NEW-008",
+      "expected": "visible_v1",
+      "ok": true,
+      "probe_title": "Base tapizada 160 x 200 sin patas",
+      "rank_in_search_by_title": 1,
+      "id_visible_s": 0.0017,
+      "id_attempts": 1,
+      "search_visible_s": 0.0035,
+      "search_attempts": 1
+    }
+  ],
+  "events_log": [
+    {
+      "sequence": 1,
+      "event_id": "EVT-001",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B000G3T55M",
+      "write_ms": 413.93
+    },
+    {
+      "sequence": 2,
+      "event_id": "EVT-002",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B07NV4L2W5",
+      "write_ms": 8.24
+    },
+    {
+      "sequence": 3,
+      "event_id": "EVT-003",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B00BEFAR80",
+      "write_ms": 6.86
+    },
+    {
+      "sequence": 4,
+      "event_id": "EVT-004",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B076HKFZ8N",
+      "write_ms": 6.26
+    },
+    {
+      "sequence": 5,
+      "event_id": "EVT-005",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B07JYHSK27",
+      "write_ms": 6.21
+    },
+    {
+      "sequence": 6,
+      "event_id": "EVT-006",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B07N379P73",
+      "write_ms": 6.2
+    },
+    {
+      "sequence": 7,
+      "event_id": "EVT-007",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B08JCQP3JW",
+      "write_ms": 6.48
+    },
+    {
+      "sequence": 8,
+      "event_id": "EVT-008",
+      "operation": "UPSERT",
+      "effect": "update",
+      "product_id": "B077FZDNJ2",
+      "write_ms": 6.45
+    },
+    {
+      "sequence": 9,
+      "event_id": "EVT-009",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "B081JP8CC6",
+      "write_ms": 3.83
+    },
+    {
+      "sequence": 10,
+      "event_id": "EVT-010",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "B07GWRF23V",
+      "write_ms": 3.58
+    },
+    {
+      "sequence": 11,
+      "event_id": "EVT-011",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "B07XZBXCNB",
+      "write_ms": 3.78
+    },
+    {
+      "sequence": 12,
+      "event_id": "EVT-012",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "B07S7B3SN2",
+      "write_ms": 3.73
+    },
+    {
+      "sequence": 13,
+      "event_id": "EVT-013",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "8417441271",
+      "write_ms": 3.14
+    },
+    {
+      "sequence": 14,
+      "event_id": "EVT-014",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "B00JOH9FRO",
+      "write_ms": 3.22
+    },
+    {
+      "sequence": 15,
+      "event_id": "EVT-015",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "B07RL2XB4V",
+      "write_ms": 3.52
+    },
+    {
+      "sequence": 16,
+      "event_id": "EVT-016",
+      "operation": "DELETE",
+      "effect": "delete",
+      "product_id": "B01JADTEKE",
+      "write_ms": 3.5
+    },
+    {
+      "sequence": 17,
+      "event_id": "EVT-017",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-001",
+      "write_ms": 5.71
+    },
+    {
+      "sequence": 18,
+      "event_id": "EVT-018",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-002",
+      "write_ms": 5.86
+    },
+    {
+      "sequence": 19,
+      "event_id": "EVT-019",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-003",
+      "write_ms": 4.8
+    },
+    {
+      "sequence": 20,
+      "event_id": "EVT-020",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-004",
+      "write_ms": 6.19
+    },
+    {
+      "sequence": 21,
+      "event_id": "EVT-021",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-005",
+      "write_ms": 7.57
+    },
+    {
+      "sequence": 22,
+      "event_id": "EVT-022",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-006",
+      "write_ms": 9.0
+    },
+    {
+      "sequence": 23,
+      "event_id": "EVT-023",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-007",
+      "write_ms": 10.84
+    },
+    {
+      "sequence": 24,
+      "event_id": "EVT-024",
+      "operation": "UPSERT",
+      "effect": "insert",
+      "product_id": "AURUM-NEW-008",
+      "write_ms": 8.74
+    }
+  ],
+  "consistency_probe": {
+    "wait_false": {
+      "visible_immediately": true,
+      "visible_after_s": 0.0016,
+      "attempts": 1,
+      "call_ms": 5.2
+    },
+    "wait_true": {
+      "visible_immediately": true,
+      "visible_after_s": 0.0015,
+      "attempts": 1,
+      "call_ms": 7.27
+    },
+    "canary_removed": true,
+    "batch": {
+      "n_points": 3000,
+      "ack_ms": 990.99,
+      "visible_right_after_ack": 0,
+      "all_visible_after_s": 0.0602,
+      "attempts": 14,
+      "remaining_after_cleanup": 0
+    }
+  },
+  "collection_status": {
+    "collection": "aurum_products",
+    "status": "green",
+    "optimizer_status": "ok",
+    "points_count": 15000,
+    "indexed_vectors_count": 30016,
+    "segments_count": 2,
+    "hnsw_config": {
+      "m": 16,
+      "ef_construct": 128,
+      "full_scan_threshold": 1000,
+      "max_indexing_threads": 0,
+      "on_disk": false,
+      "payload_m": null,
+      "inline_storage": null
+    },
+    "payload_schema": {
+      "product_id": "keyword",
+      "brand": "keyword",
+      "catalog_version": "integer",
+      "active": "bool",
+      "brand_norm": "keyword"
+    },
+    "exact_count": 15000,
+    "wait_seconds": 0.005,
+    "wait_attempts": 1
+  }
+}

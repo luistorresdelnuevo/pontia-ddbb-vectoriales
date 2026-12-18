@@ -1,0 +1,75 @@
+// Arquitectura de Aurum Market. Generar con:
+//   dot -Tsvg informe/arquitectura.dot -o informe/arquitectura.svg
+//   dot -Tpng -Gdpi=200 informe/arquitectura.dot -o informe/arquitectura.png
+digraph aurum {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=11, nodesep=0.3, ranksep=0.45,
+         pad=0.25, newrank=true, bgcolor="white", splines=spline];
+  node  [shape=box, style="rounded,filled", fillcolor="#f6f6f4", color="#8a8a84",
+         fontname="DejaVu Sans", fontsize=10, margin="0.14,0.07"];
+  edge  [color="#6b6b66", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  // ------------------------------------------------------------ 1. ingesta (make ingest)
+  subgraph cluster_ingesta {
+    label="Ingesta  ·  make validate ingest"; labeljust=l; style="rounded"; color="#b5b5ae"; fontcolor="#55554f";
+    catalogo [label="catalogo_productos.csv.gz\n15.000 productos · manifest.json", shape=folder, fillcolor="#ffffff"];
+    data [label="data.py\nchecksums · ID = record_id (UUIDv5)\nvacíos y \"nan\" → None"];
+    text [label="text.py\ntexto = título + marca + color\n(campo ausente se omite)"];
+    emb  [label="embeddings.py\nmultilingual-e5-small · 384 d · CPU\n\"passage: \" / \"query: \" · norma L2"];
+    cache [label="cache/*.npy", shape=cylinder, fillcolor="#ffffff"];
+    sparse [label="lexical.py · BM25 del mismo texto\nTF saturada (k1=1,2 · b=0,75)\n→ vector sparse (término = CRC32)"];
+    { rank=same; catalogo; data; text; emb; cache; sparse; }
+  }
+  config [label="config/final.yaml · .env", shape=note, fillcolor="#ffffff"];
+
+  // ------------------------------------------------------------ 2. motor
+  subgraph cluster_qdrant {
+    label="Qdrant v1.18.2 (Docker)"; labeljust=l; style="rounded,filled";
+    fillcolor="#eef3f8"; color="#5b7fa3"; fontcolor="#2f4f6f";
+    coleccion [label="colección aurum_products · volumen persistente aurum-qdrant-data\nvector \"dense\" 384 d · Distance.COSINE · HNSW m=16 · ef_construct=128\nvector sparse \"bm25\" · Modifier.IDF (Qdrant calcula el IDF al consultar)\níndices de payload: brand · brand_norm · product_id · active · catalog_version",
+               fillcolor="#ffffff", color="#5b7fa3"];
+  }
+
+  // ------------------------------------------------------------ 3. lectura
+  search [label="search.py · interfaz común · una sola query_points\nprefetch denso (HNSW, hnsw_ef=128 | exact=True) + prefetch BM25 sparse, 50 candidatos cada uno\nfusión RRF · filtro brand en las dos ramas · empates ordenados por product_id\n→ SearchResult(product_id, rank, título, marca, color, score)\nerrores explícitos: Qdrant no disponible (3) · colección vacía o incompatible (4)",
+          fillcolor="#ffffff", color="#5b7fa3", penwidth=1.3];
+  bm25 [label="BM25 en memoria\nbaseline léxico (exp. A)\nfuera de Qdrant"];
+
+  // ------------------------------------------------------------ 4. recorridos
+  subgraph cluster_recorridos {
+    label="Recorridos"; labeljust=l; style="rounded"; color="#b5b5ae"; fontcolor="#55554f";
+    evalm  [label="evaluation.py + metrics.py  (make eval · experiments · fidelity)\nconsultas_desarrollo / _evaluacion / _filtradas\nnDCG · Recall · MRR@10\nHNSW frente a búsqueda exacta · p50 / p95"];
+    events [label="events.py  (make events)\neventos_catalogo.csv (24, por sequence)\nalta · actualización · baja\n2 pasadas → mismo estado"];
+    dedup  [label="dedup.py  (make dups)\naltas_desarrollo / _evaluacion\ntop-5 candidatos (solo vector denso)\ncoseno ≥ 0,955 → el de mayor similitud léxica"];
+  }
+
+  // ------------------------------------------------------------ 5. salidas
+  subgraph cluster_out {
+    label="outputs/"; labeljust=l; style="rounded,dashed"; color="#b5b5ae"; fontcolor="#55554f";
+    out_eval [label="metricas_desarrollo.json\nresultados_busqueda.csv · filtros.json\nexperiments/<run_id>/ · tabla_experimentos.csv\nfidelidad_ann.{json,csv}", shape=note, fillcolor="#ffffff"];
+    out_ev   [label="eventos_informe.json", shape=note, fillcolor="#ffffff"];
+    out_dup  [label="resultados_duplicados.csv\nduplicados_desarrollo.json", shape=note, fillcolor="#ffffff"];
+  }
+
+  // ------------------------------------------------------------ flujo de escritura
+  catalogo -> data -> text -> emb;
+  emb -> cache [dir=both, style=dashed];
+  cache -> sparse [style=invis];  // solo fija el orden de la fila
+  sparse -> coleccion [color="#5b7fa3"];
+  emb -> coleccion [label="upsert por lotes de 256 · wait=true\nespera recuento exacto y estado green  ", color="#5b7fa3", fontcolor="#2f4f6f"];
+  config -> data [style=dotted, arrowhead=none];
+
+  // ------------------------------------------------------------ flujo de lectura (todas las aristas bajan;
+  // dir=back invierte solo la punta para que dot respete el orden vertical)
+  coleccion -> search [color="#5b7fa3", dir=both];
+  search -> evalm [dir=back]; search -> dedup [dir=back];
+  search -> events [dir=back, style=dashed, label="comprueba visibilidad  "];
+  coleccion -> events [dir=back, xlabel="upsert / delete\nretrieve por ID  ", color="#5b7fa3", fontcolor="#2f4f6f"];
+  catalogo -> bm25 [style=dashed];
+  bm25 -> evalm [style=dashed, label="comparación  "];
+
+  evalm -> out_eval; events -> out_ev; dedup -> out_dup;
+
+  { rank=same; search; bm25; }
+  { rank=same; evalm; events; dedup; }
+  { rank=same; out_eval; out_ev; out_dup; }
+}

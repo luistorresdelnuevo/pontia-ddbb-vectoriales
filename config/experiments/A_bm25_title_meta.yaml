@@ -1,0 +1,4 @@
+# Baseline léxico interpretable (BM25 sobre título+marca+color)
+run_id: A_bm25_title_meta
+retriever: bm25
+text_mode: title_meta

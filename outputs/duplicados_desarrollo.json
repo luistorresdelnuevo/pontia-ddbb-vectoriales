@@ -1,0 +1,941 @@
+{
+  "rule": "candidato pasa <=> score >= tau AND lexical_title >= lam (sobre top-k de Qdrant); duplicado <=> algún candidato pasa; señalado = el que pasa con mayor léxica",
+  "tau": 0.955,
+  "lam": 0.0,
+  "candidates_k": 5,
+  "selection": "max F1 (desempate: precisión) y, entre empatados, máximo margen de decisión",
+  "decision_margin": 0.1764,
+  "score_kind": "cosine_similarity (Qdrant, vectores normalizados)",
+  "csv_score": "score del candidato señalado; si no hay positivo, score del top-1",
+  "dev_confusion": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "tn": 7,
+    "wrong_id": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "dev_score_only_ablation": {
+    "tau": 0.955,
+    "tp": 6,
+    "fp": 1,
+    "fn": 1,
+    "tn": 7,
+    "wrong_id": 1,
+    "precision": 0.8571,
+    "recall": 0.8571,
+    "f1": 0.8571
+  },
+  "dev_top1_only_ablation": {
+    "tau": 0.8,
+    "lam": 1.0,
+    "tp": 6,
+    "fp": 0,
+    "fn": 1,
+    "tn": 7,
+    "wrong_id": 0,
+    "precision": 1.0,
+    "recall": 0.8571,
+    "f1": 0.9231
+  },
+  "dev_leave_one_out": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "loo_thresholds": [
+      [
+        "DEV-DUP-001",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-DUP-002",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-DUP-003",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-DUP-004",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-DUP-005",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-DUP-006",
+        0.96,
+        0.0
+      ],
+      [
+        "DEV-DUP-007",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-NEW-001",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-NEW-002",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-NEW-003",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-NEW-004",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-NEW-005",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-NEW-006",
+        0.955,
+        0.0
+      ],
+      [
+        "DEV-NEW-007",
+        0.935,
+        0.0
+      ]
+    ]
+  },
+  "dev_cases": [
+    {
+      "incoming_id": "DEV-DUP-001",
+      "title": "NIKE Legasee Legging Swoosh Pantalones Deportivos, Mujer, Negro , S",
+      "candidates": [
+        {
+          "product_id": "B00MG5Q8TE",
+          "title": "NIKE Legasee Legging Swoosh Pantalones Deportivos, Mujer, Negro (Black/White 011), XL",
+          "score": 0.995735,
+          "lexical": 0.9692,
+          "brand_match": true
+        },
+        {
+          "product_id": "B000G3T55M",
+          "title": "NIKE Legasee Legging Swoosh Pantalones Deportivos, Mujer, Negro (Black/White 011), S - ficha revisada",
+          "score": 0.995697,
+          "lexical": 0.9848,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07L99PD13",
+          "title": "NIKE Sportswear Essential W Pnts Pantalones de Deporte, Mujer, Negro (Black/White), S",
+          "score": 0.940503,
+          "lexical": 0.6579,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07L98F5QY",
+          "title": "NIKE Sportswear Essential W Pnts Pantalones de Deporte, Mujer, Negro (Black/White), XS",
+          "score": 0.936287,
+          "lexical": 0.6405,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07W4SYVG2",
+          "title": "NIKE M Nk Dry Lge Knit II Short NB Pantalones Cortos de Deporte, Hombre, White/Black/Black, L",
+          "score": 0.930593,
+          "lexical": 0.4875,
+          "brand_match": true
+        }
+      ],
+      "top1_product_id": "B00MG5Q8TE",
+      "score": 0.995735,
+      "second_score": 0.995697,
+      "margin": 3.8e-05,
+      "lexical": 0.9692,
+      "is_duplicate": true,
+      "reference_product_id": "B000G3T55M",
+      "predicted_duplicate": true,
+      "matched_product_id": "B000G3T55M",
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-DUP-002",
+      "title": "Interruptor Universal Inteligente con Wi-Fi, con Control Remoto App. Compatible con Alexa, Google Assistant y SmartThings. Modelo MSS710, Paquete de 4.",
+      "candidates": [
+        {
+          "product_id": "B07NV4L2W5",
+          "title": "Interruptor Universal Inteligente con Wi-Fi, con Control Remoto Meross App. Compatible con Alexa, Google Assistant y SmartThings. Modelo MSS710, Paquete de 4. - ficha revisada",
+          "score": 0.997894,
+          "lexical": 1.0,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07PG68NDX",
+          "title": "Interruptor Universal Inteligente con Wi-Fi con Control Remoto Meross App. Compatible con Alexa, Google Assistant y SmartThings. Modelo MSS710, Paquete de 2.",
+          "score": 0.991738,
+          "lexical": 0.9658,
+          "brand_match": true
+        },
+        {
+          "product_id": "B08NP5VCH9",
+          "title": "Interruptor de Pared Táctil Wi-Fi, 1 Vía, 1 Canal, Compatible con Alexa, Asistente de Google y IFTTT, meross MSS510X-T…",
+          "score": 0.938626,
+          "lexical": 0.7027,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07TK6R9J8",
+          "title": "【LED Controlable】 Interruptor Persiana, Maxcio Interruptor Inteligente Control por WiFi y Voz Compatible con Alexa y Google Home con Temporizador para Motor Tubular de Cortinas, 4 Piezas",
+          "score": 0.916259,
+          "lexical": 0.6302,
+          "brand_match": false
+        },
+        {
+          "product_id": "B083QXT1W4",
+          "title": "eMylo Interruptor WiFi,Interruptor Inalámbrico Inteligente Wifi Conmutador de Control Remoto del Temporizador,Smart Hogar 1 Vías Wifi Smart Switch Compatible con Alexa Google Home iOS Android 1 Pack",
+          "score": 0.910562,
+          "lexical": 0.6287,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B07NV4L2W5",
+      "score": 0.997894,
+      "second_score": 0.991738,
+      "margin": 0.006156,
+      "lexical": 1.0,
+      "is_duplicate": true,
+      "reference_product_id": "B07NV4L2W5",
+      "predicted_duplicate": true,
+      "matched_product_id": "B07NV4L2W5",
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-DUP-003",
+      "title": "gel de contacto 250g. | mejora la conductividad de los electrodos tens y ems bien usados o de caucho | gel conductor para electrodos de caucho o parches",
+      "candidates": [
+        {
+          "product_id": "B00BEFAR80",
+          "title": "Gel de contacto 250g. axion | Mejora la conductividad de los electrodos TENS y EMS bien usados o de caucho | Gel conductor para electrodos de caucho o parches - ficha revisada",
+          "score": 0.992156,
+          "lexical": 1.0,
+          "brand_match": true
+        },
+        {
+          "product_id": "B001NM0TQY",
+          "title": "Gel conductor para uso con masajeadores de circulación, dolores médicos y máquinas TENS – Tubo de 100 ml: Actualizar",
+          "score": 0.90349,
+          "lexical": 0.5652,
+          "brand_match": false
+        },
+        {
+          "product_id": "B017Z64MJ6",
+          "title": "Set de 16 electrodos TENS EMS compatibles con Hydas | Almohadillas compatibles con electroestimulador Hydas | Parches con conexión de 3,5 mm de botón o snap",
+          "score": 0.892286,
+          "lexical": 0.5607,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07DM2NVWL",
+          "title": "Set de 20 electrodos axion compatibles con COMPEX | Almohadillas para su aparato TENS y EMS | Set de parches mixtos para su electroestimulador, electroestimulación",
+          "score": 0.891625,
+          "lexical": 0.5932,
+          "brand_match": true
+        },
+        {
+          "product_id": "B00XAD1Y0O",
+          "title": "Durex Gel Estimulante Lovers Connect Él y Ella - Pack de 2 x 60 ml - Total: 120 ml",
+          "score": 0.872851,
+          "lexical": 0.4742,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B00BEFAR80",
+      "score": 0.992156,
+      "second_score": 0.90349,
+      "margin": 0.088666,
+      "lexical": 1.0,
+      "is_duplicate": true,
+      "reference_product_id": "B00BEFAR80",
+      "predicted_duplicate": true,
+      "matched_product_id": "B00BEFAR80",
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-DUP-004",
+      "title": "Teka Campana Extractora, Touch Control y Motor ECOPOWER, Modelo DLH 986, Negro, 67 x 90 x 48 cm",
+      "candidates": [
+        {
+          "product_id": "B076HKFZ8N",
+          "title": "Teka - Campana Extractora, Touch Control y Motor ECOPOWER, Modelo DLH 986, Negro, 67 x 90 x 48 cm - ficha revisada",
+          "score": 0.998616,
+          "lexical": 1.0,
+          "brand_match": true
+        },
+        {
+          "product_id": "B010A0T2WQ",
+          "title": "Teka DVT 685 De pared Negro 786m³/h A - Campana (786 m³/h, Canalizado/Recirculación, A, A, C, 52 dB), 41,8 x 60 x 78 cm",
+          "score": 0.918096,
+          "lexical": 0.5024,
+          "brand_match": true
+        },
+        {
+          "product_id": "B08BJPC3SJ",
+          "title": "Teka DVT 68660 TBS Campana Decorativa Vertical de 60cm de aspiración perimetral y función FresAir | Cristal Blanco | 38 x 60 x 41.2 | Clase Energética A+, Acero Inoxidable, Normal",
+          "score": 0.911941,
+          "lexical": 0.4715,
+          "brand_match": true
+        },
+        {
+          "product_id": "B010CT4OCS",
+          "title": "Teka MWE 225 FI - Microondas Integración, Grill, Capacidad 20 L, 5 Niveles de potencia, 800 W, Acero Inoxidable, Cristal, Gris y Negro",
+          "score": 0.901242,
+          "lexical": 0.4493,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07RNNKQTX",
+          "title": "ENCIMERA GBC63010KBB 112580001 3F CRISTALGAS TEKA",
+          "score": 0.896753,
+          "lexical": 0.2958,
+          "brand_match": true
+        }
+      ],
+      "top1_product_id": "B076HKFZ8N",
+      "score": 0.998616,
+      "second_score": 0.918096,
+      "margin": 0.08052,
+      "lexical": 1.0,
+      "is_duplicate": true,
+      "reference_product_id": "B076HKFZ8N",
+      "predicted_duplicate": true,
+      "matched_product_id": "B076HKFZ8N",
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-DUP-005",
+      "title": "[Casio] de CASIO Frogman 35 Aniversario océano de Magma Solar de Radio GWF-1035F-1JR Hombres",
+      "candidates": [
+        {
+          "product_id": "B07JYHSK27",
+          "title": "G-Shock [Casio] de CASIO Frogman 35 Aniversario océano de Magma Solar de Radio GWF-1035F-1JR Hombres - ficha revisada",
+          "score": 0.993401,
+          "lexical": 1.0,
+          "brand_match": true
+        },
+        {
+          "product_id": "8893673681",
+          "title": "Harry Potter. Diario de Hogwarts",
+          "score": 0.879194,
+          "lexical": 0.3559,
+          "brand_match": false
+        },
+        {
+          "product_id": "B00SLWUCSY",
+          "title": "Invicta Grand Diver 16034 Reloj para Hombre Automático - 47mm",
+          "score": 0.874806,
+          "lexical": 0.4082,
+          "brand_match": false
+        },
+        {
+          "product_id": "B075VX8Y7Q",
+          "title": "Magic Box Víspera de Todos los Santos Gótico Ángel Caído Grandes Alas De Pluma",
+          "score": 0.874415,
+          "lexical": 0.4845,
+          "brand_match": false
+        },
+        {
+          "product_id": "8491291288",
+          "title": "Caen estrellas fugaces (SUMA)",
+          "score": 0.873496,
+          "lexical": 0.2957,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B07JYHSK27",
+      "score": 0.993401,
+      "second_score": 0.879194,
+      "margin": 0.114207,
+      "lexical": 1.0,
+      "is_duplicate": true,
+      "reference_product_id": "B07JYHSK27",
+      "predicted_duplicate": true,
+      "matched_product_id": "B07JYHSK27",
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-DUP-006",
+      "title": "traje cocinero niño halloween conjunto de camiseta manga larga 2 años blanco",
+      "candidates": [
+        {
+          "product_id": "B07N379P73",
+          "title": "MOMBEBE COSLAND Traje Cocinero Niño Halloween Conjunto de Camiseta Manga Larga 2 Años Blanco - ficha revisada",
+          "score": 0.978171,
+          "lexical": 1.0,
+          "brand_match": true
+        },
+        {
+          "product_id": "B076WYMBK3",
+          "title": "K-youth® Navidad Christmas Bebe Niña Disfraz Traje de Navidad Vestido de Manga Larga Chal Sombrero (7-8 Años, Rojo)",
+          "score": 0.8763,
+          "lexical": 0.5444,
+          "brand_match": false
+        },
+        {
+          "product_id": "B097XY6G8Y",
+          "title": "Bebé niños Esmoquin Mameluco Caballero Ropa de Verano Traje Corto Pajarita Mono Traje con Tirantes Desmontables 2-3 años",
+          "score": 0.870817,
+          "lexical": 0.4947,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07VN36G9Q",
+          "title": "HOMCOM Cocina de Juguete Cocinita Infantil Madera Grande Juego de Imitación para Niños +3 Años con Accesorios Horno Microondas Fregadero 105x31.5x95cm",
+          "score": 0.868207,
+          "lexical": 0.4753,
+          "brand_match": false
+        },
+        {
+          "product_id": "B077TBJPMK",
+          "title": "3 Pommes 3L10063 Camiseta sin Mangas, Blanco (Blanc 01), 18-24 Meses (Talla del Fabricante: 18/2A) para Bebés",
+          "score": 0.86791,
+          "lexical": 0.4649,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B07N379P73",
+      "score": 0.978171,
+      "second_score": 0.8763,
+      "margin": 0.101871,
+      "lexical": 1.0,
+      "is_duplicate": true,
+      "reference_product_id": "B07N379P73",
+      "predicted_duplicate": true,
+      "matched_product_id": "B07N379P73",
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-DUP-007",
+      "title": "Bedsure Manta Cama 90 Invierno - Manta Sofa Grande Polar Reversible de Franela y Sherpa, Manta Sofa Gruesa 150x200 cm de Microfibra Suave y Borreguito, Gris",
+      "candidates": [
+        {
+          "product_id": "B077FZDNJ2",
+          "title": "Bedsure Manta Cama 90 Invierno - Manta Sofa Grande Polar Reversible de Franela y Sherpa, Manta Sofa Gruesa 150x200 cm de Microfibra Suave y Borreguito, Gris - ficha revisada",
+          "score": 0.999271,
+          "lexical": 1.0,
+          "brand_match": true
+        },
+        {
+          "product_id": "B077D1V7SJ",
+          "title": "Bedsure Manta Sofa Grande Invierno - Manta Cama 90 de Franela Extra Suave, Mantas 150x200 cm Cubre Sofas, Gris",
+          "score": 0.976242,
+          "lexical": 0.8114,
+          "brand_match": true
+        },
+        {
+          "product_id": "B07CPR7R2S",
+          "title": "softan Manta de Sherpa Franela sin Pesulas con Dos Lados Reversibles, Manta Gruesa Acogedora para Cama Sofá, Gris, 130 * 150CM",
+          "score": 0.924576,
+          "lexical": 0.6535,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07X3JP922",
+          "title": "Cobijas de Invierno Grandes, Franela Bedding Manta de Felpa Suave Aire Acondicionado de Oficina Mantas de Sofá Cama para Bolsa de Dormer",
+          "score": 0.923998,
+          "lexical": 0.5736,
+          "brand_match": false
+        },
+        {
+          "product_id": "B093HH4QZS",
+          "title": "CityComfort Manta Polar de Franela, Mantas para Sofa Cama Extra Suave, Manta Sherpa en Color Rosa y Gris, Regalos para Casa Adultos y Niños (Rosa)",
+          "score": 0.914213,
+          "lexical": 0.5843,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B077FZDNJ2",
+      "score": 0.999271,
+      "second_score": 0.976242,
+      "margin": 0.023029,
+      "lexical": 1.0,
+      "is_duplicate": true,
+      "reference_product_id": "B077FZDNJ2",
+      "predicted_duplicate": true,
+      "matched_product_id": "B077FZDNJ2",
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-NEW-001",
+      "title": "Juego educativo magnético para aprender constelaciones",
+      "candidates": [
+        {
+          "product_id": "0241313333",
+          "title": "Gira y aprende: Tablas de Multiplicar (Aprendizaje y desarrollo)",
+          "score": 0.884557,
+          "lexical": 0.4483,
+          "brand_match": false
+        },
+        {
+          "product_id": "B0009VXBAQ",
+          "title": "Consola Wii",
+          "score": 0.882543,
+          "lexical": 0.2769,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07QTYWCB5",
+          "title": "Marvel Mochila para Niños Avengers",
+          "score": 0.882504,
+          "lexical": 0.4773,
+          "brand_match": false
+        },
+        {
+          "product_id": "B00XXOSS9U",
+          "title": "Juego tradicional de torre en bloques M.Y.",
+          "score": 0.882414,
+          "lexical": 0.4375,
+          "brand_match": false
+        },
+        {
+          "product_id": "B003E1EQTS",
+          "title": "Diset - Lectron Aprendo Inglés - Juego educativo a partir de 7 años",
+          "score": 0.878626,
+          "lexical": 0.6387,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "0241313333",
+      "score": 0.884557,
+      "second_score": 0.882543,
+      "margin": 0.002014,
+      "lexical": 0.4483,
+      "is_duplicate": false,
+      "reference_product_id": null,
+      "predicted_duplicate": false,
+      "matched_product_id": null,
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-NEW-002",
+      "title": "Organizador modular de cables para mesa con seis canales",
+      "candidates": [
+        {
+          "product_id": "B08KSVGWYK",
+          "title": "MOSOTECH Organizador Cables, Cubre Cables de 2 x 3m, Flexible Funda Organizador Cables, Organizador de Cables Mesa, Recoge Cables para Office y PC Escritorio-Blanca (Ø2.6cm y Ø2.2cm)",
+          "score": 0.891992,
+          "lexical": 0.6341,
+          "brand_match": false
+        },
+        {
+          "product_id": "B002CJM276",
+          "title": "Omenex 491142 - Cable de alimentación (1.5 Metros, C6, CEE7/4), Negro",
+          "score": 0.884121,
+          "lexical": 0.368,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07N2X84SJ",
+          "title": "SEBSON Cable de Red Ethernet 15m Cat 7 Plano, LAN Patch Cable, 10Gbps, U-FTP apantallado, Conector RJ45 para Router, Ordenador, Módem, TV",
+          "score": 0.879824,
+          "lexical": 0.4249,
+          "brand_match": false
+        },
+        {
+          "product_id": "B0053JBKFW",
+          "title": "DeLOCK 82776 - Cable USB de 15 cm, Negro",
+          "score": 0.879299,
+          "lexical": 0.3958,
+          "brand_match": false
+        },
+        {
+          "product_id": "B004VR9VXK",
+          "title": "Cables Ivuna Ikuna.",
+          "score": 0.87747,
+          "lexical": 0.48,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B08KSVGWYK",
+      "score": 0.891992,
+      "second_score": 0.884121,
+      "margin": 0.007871,
+      "lexical": 0.6341,
+      "is_duplicate": false,
+      "reference_product_id": null,
+      "predicted_duplicate": false,
+      "matched_product_id": null,
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-NEW-003",
+      "title": "Manta de picnic impermeable con mapa celeste",
+      "candidates": [
+        {
+          "product_id": "B06W57TN6G",
+          "title": "A",
+          "score": 0.887324,
+          "lexical": 0.0444,
+          "brand_match": false
+        },
+        {
+          "product_id": "B01MV6DCDC",
+          "title": "Impala Iluminador en barra, Color champán cremoso de larga duración",
+          "score": 0.884122,
+          "lexical": 0.3964,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07C3TN6RB",
+          "title": "FORZA Match Portería de Fútbol PVC Impermeable (3m x 2m)",
+          "score": 0.884109,
+          "lexical": 0.54,
+          "brand_match": false
+        },
+        {
+          "product_id": "B0011WAGYQ",
+          "title": "MKL - Lote de 2 trampas para caracoles",
+          "score": 0.883245,
+          "lexical": 0.4878,
+          "brand_match": false
+        },
+        {
+          "product_id": "B085Q5NH21",
+          "title": "vidaXL Madera de Pino Impregnada Jardinera con Celosía Macetero Plantador Soporte Terraza Cultivo Huerto Parque Aire Libre Vivero Casero Balcón",
+          "score": 0.883191,
+          "lexical": 0.3957,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B06W57TN6G",
+      "score": 0.887324,
+      "second_score": 0.884122,
+      "margin": 0.003202,
+      "lexical": 0.0444,
+      "is_duplicate": false,
+      "reference_product_id": null,
+      "predicted_duplicate": false,
+      "matched_product_id": null,
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-NEW-004",
+      "title": "Temporizador visual silencioso para técnicas de estudio",
+      "candidates": [
+        {
+          "product_id": "B083TXK6ZS",
+          "title": "Lampara Escritorio, Iluminacion De Escritorio 5 Modos, 10 Niveles De Brillo, Lámpara Para Escritorio ​Temporizador De 60min & 30 Minutos Para Leer, Estudiar, Cuidado De Ojos, Color Blanco",
+          "score": 0.883243,
+          "lexical": 0.3828,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07SSPKHTX",
+          "title": "YouN - Luz LED anular para cámara de Estudio (Regulable, con trípode)",
+          "score": 0.882769,
+          "lexical": 0.4839,
+          "brand_match": false
+        },
+        {
+          "product_id": "AURUM-NEW-006",
+          "title": "Estantería adhesiva para dormitorio sin agujeros",
+          "score": 0.878763,
+          "lexical": 0.4854,
+          "brand_match": false
+        },
+        {
+          "product_id": "B09814YBFX",
+          "title": "Videoportero, videoportero, visión Nocturna silenciosa del intercomunicador Interior para el Hotel en casa(Transl)",
+          "score": 0.87873,
+          "lexical": 0.4516,
+          "brand_match": false
+        },
+        {
+          "product_id": "B000V8M45K",
+          "title": "Fixpoint - Limpiador de soldadura",
+          "score": 0.878368,
+          "lexical": 0.4545,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B083TXK6ZS",
+      "score": 0.883243,
+      "second_score": 0.882769,
+      "margin": 0.000474,
+      "lexical": 0.3828,
+      "is_duplicate": false,
+      "reference_product_id": null,
+      "predicted_duplicate": false,
+      "matched_product_id": null,
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-NEW-005",
+      "title": "Macetero autorregable de sobremesa con indicador mecánico",
+      "candidates": [
+        {
+          "product_id": "B07HB81GLJ",
+          "title": "Plato para Maceta Mediterranea (30-40 cm)",
+          "score": 0.89141,
+          "lexical": 0.3265,
+          "brand_match": false
+        },
+        {
+          "product_id": "B085Q5NH21",
+          "title": "vidaXL Madera de Pino Impregnada Jardinera con Celosía Macetero Plantador Soporte Terraza Cultivo Huerto Parque Aire Libre Vivero Casero Balcón",
+          "score": 0.886339,
+          "lexical": 0.44,
+          "brand_match": false
+        },
+        {
+          "product_id": "B01LXXIR7B",
+          "title": "Makita TR00000001 MakPac - Carrito plegable con cinturón",
+          "score": 0.883285,
+          "lexical": 0.3894,
+          "brand_match": false
+        },
+        {
+          "product_id": "B06VT7XP76",
+          "title": "Cerezas para coctelería Mixer 800gr.",
+          "score": 0.880648,
+          "lexical": 0.3871,
+          "brand_match": false
+        },
+        {
+          "product_id": "B08YN9Q4Q3",
+          "title": "ecoYoga Cronómetro con Cuenta Regresiva",
+          "score": 0.877564,
+          "lexical": 0.4792,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B07HB81GLJ",
+      "score": 0.89141,
+      "second_score": 0.886339,
+      "margin": 0.005071,
+      "lexical": 0.3265,
+      "is_duplicate": false,
+      "reference_product_id": null,
+      "predicted_duplicate": false,
+      "matched_product_id": null,
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-NEW-006",
+      "title": "Kit de reparación de cremalleras para equipaje",
+      "candidates": [
+        {
+          "product_id": "B00WT3VJQ0",
+          "title": "Alfaparf Kit de Recuperación Exprés - 180 ml",
+          "score": 0.89659,
+          "lexical": 0.5747,
+          "brand_match": false
+        },
+        {
+          "product_id": "B085PHZ9F6",
+          "title": "RFEF - Réplica oficial minikit primera equipación rfef 2020",
+          "score": 0.893825,
+          "lexical": 0.4536,
+          "brand_match": false
+        },
+        {
+          "product_id": "B08RNM1MT1",
+          "title": "NRM Fast 4X Tapacubos Universales para Coche, Tapacubos para Automóviles 4 Piezas 16\" Negro",
+          "score": 0.893031,
+          "lexical": 0.3697,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07FF3DBF5",
+          "title": "KIT DE REPARATION POMPE INJECTION (",
+          "score": 0.892889,
+          "lexical": 0.5897,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07Q5YPG7X",
+          "title": "Kit de Manicura",
+          "score": 0.891193,
+          "lexical": 0.5714,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B00WT3VJQ0",
+      "score": 0.89659,
+      "second_score": 0.893825,
+      "margin": 0.002765,
+      "lexical": 0.5747,
+      "is_duplicate": false,
+      "reference_product_id": null,
+      "predicted_duplicate": false,
+      "matched_product_id": null,
+      "error_type": ""
+    },
+    {
+      "incoming_id": "DEV-NEW-007",
+      "title": "Luz de lectura flexible con pinza y filtro cálido",
+      "candidates": [
+        {
+          "product_id": "B07F3YMKCL",
+          "title": "Luz de Lectura OMERIL Luz de Libro Recargable, 6 LED con 3 Modos de Brillo (Luz Cálido y Blanco), 360 ° Flexible Lampara de Lectura Pinza para Lectores Noche, E-Reader, Estudio, Cama, Tablet",
+          "score": 0.931204,
+          "lexical": 0.9231,
+          "brand_match": false
+        },
+        {
+          "product_id": "B07VZLJTDJ",
+          "title": "LITOM Luz de Lectura, Luz de Libro Recargable con 60H de Autonomía, 7 LED con 9 Modos de Luz, 360° Flexible Lampara de Lectura Pinza para Lectores Noche, E-Reader, Libro, PC y Tablet",
+          "score": 0.908408,
+          "lexical": 0.8333,
+          "brand_match": false
+        },
+        {
+          "product_id": "B0795CJTM4",
+          "title": "Luz de noche, lámpara de noche Smart Touch (Luz blanca cálida regulable de 3 niveles y seis colores que cambian de color RGB) Vendido por LiKe smart y gestionado por Amazon.",
+          "score": 0.899123,
+          "lexical": 0.3682,
+          "brand_match": false
+        },
+        {
+          "product_id": "B087CV76YQ",
+          "title": "LENCENT Luz Lectura Lámpara de Escritorio 28 LED Recargable with Blue Light Blocking, 9 Modos de Brillo (LED Ámber y blanco) Lámpara de Libro Clip, Pinza de LED en la Lámpara",
+          "score": 0.890953,
+          "lexical": 0.6197,
+          "brand_match": false
+        },
+        {
+          "product_id": "B08ZHB1XQB",
+          "title": "Luz nocturna, Lámpara Nocturna (6 Pack) Luz de Noche con Sensor de Luz Blanco Frío, Luz Quitamiedos Infantil Enchufe LED para habitación infantil, dormitorio, baño, cuna, pasillo",
+          "score": 0.886503,
+          "lexical": 0.3585,
+          "brand_match": false
+        }
+      ],
+      "top1_product_id": "B07F3YMKCL",
+      "score": 0.931204,
+      "second_score": 0.908408,
+      "margin": 0.022796,
+      "lexical": 0.9231,
+      "is_duplicate": false,
+      "reference_product_id": null,
+      "predicted_duplicate": false,
+      "matched_product_id": null,
+      "error_type": ""
+    }
+  ],
+  "eval_predicted_positive": 1,
+  "eval_cases_features": [
+    {
+      "incoming_id": "EVAL-DUP-001",
+      "top1_product_id": "B07RXTFJ3H",
+      "score": 0.888673,
+      "margin": 0.002928,
+      "lexical": 0.5455
+    },
+    {
+      "incoming_id": "EVAL-DUP-002",
+      "top1_product_id": "B07WJZFDYD",
+      "score": 0.903244,
+      "margin": 0.001684,
+      "lexical": 0.6667
+    },
+    {
+      "incoming_id": "EVAL-DUP-003",
+      "top1_product_id": "B00I9EY60Y",
+      "score": 0.885449,
+      "margin": 0.00709,
+      "lexical": 0.4262
+    },
+    {
+      "incoming_id": "EVAL-DUP-004",
+      "top1_product_id": "8417063064",
+      "score": 0.914241,
+      "margin": 0.007233,
+      "lexical": 0.4397
+    },
+    {
+      "incoming_id": "EVAL-DUP-005",
+      "top1_product_id": "B004WG4CQ6",
+      "score": 0.890876,
+      "margin": 0.000286,
+      "lexical": 0.4138
+    },
+    {
+      "incoming_id": "EVAL-DUP-006",
+      "top1_product_id": "B01M6YTQAM",
+      "score": 0.940305,
+      "margin": 0.024169,
+      "lexical": 0.7959
+    },
+    {
+      "incoming_id": "EVAL-DUP-007",
+      "top1_product_id": "B01M0G3WP0",
+      "score": 0.9958,
+      "margin": 0.106162,
+      "lexical": 1.0
+    },
+    {
+      "incoming_id": "EVAL-NEW-001",
+      "top1_product_id": "8408166352",
+      "score": 0.88344,
+      "margin": 0.001542,
+      "lexical": 0.381
+    },
+    {
+      "incoming_id": "EVAL-NEW-002",
+      "top1_product_id": "B01ARBSND2",
+      "score": 0.896968,
+      "margin": 0.004025,
+      "lexical": 0.6667
+    },
+    {
+      "incoming_id": "EVAL-NEW-003",
+      "top1_product_id": "B00VG85DA2",
+      "score": 0.89508,
+      "margin": 0.005856,
+      "lexical": 0.5273
+    },
+    {
+      "incoming_id": "EVAL-NEW-004",
+      "top1_product_id": "B07XH4GZXH",
+      "score": 0.884902,
+      "margin": 0.00202,
+      "lexical": 0.4381
+    },
+    {
+      "incoming_id": "EVAL-NEW-005",
+      "top1_product_id": "B01M0PGJ9W",
+      "score": 0.89517,
+      "margin": 0.003766,
+      "lexical": 0.4262
+    },
+    {
+      "incoming_id": "EVAL-NEW-006",
+      "top1_product_id": "B07BS5QN37",
+      "score": 0.883649,
+      "margin": 0.003286,
+      "lexical": 0.0417
+    },
+    {
+      "incoming_id": "EVAL-NEW-007",
+      "top1_product_id": "8497932145",
+      "score": 0.891879,
+      "margin": 0.000966,
+      "lexical": 0.427
+    }
+  ],
+  "collection": "aurum_products"
+}

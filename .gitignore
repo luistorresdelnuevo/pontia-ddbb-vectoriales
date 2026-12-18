@@ -1,0 +1,40 @@
+# Entorno y secretos (la plantilla .env.example sí se versiona)
+.env
+.env.*
+!.env.example
+.venv/
+
+# Cachés de Python / herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Cachés de embeddings y modelos (se regeneran: make ingest / make experiments)
+cache/
+*.npy
+.cache/
+
+# Volúmenes de Qdrant (el compose usa el volumen nombrado aurum-qdrant-data; por si se monta en local)
+qdrant_storage/
+storage/
+snapshots/
+
+# Datos reservados del profesorado nunca se versionan
+datos/profesorado/
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+
+# Material de trabajo que no forma parte de la entrega
+Enunciado.pdf
+PLAN_EJECUCION.md
+outputs/logs/
+informe/atribucion_errores.md
+informe/arquitectura.png
+DECISIONES.md

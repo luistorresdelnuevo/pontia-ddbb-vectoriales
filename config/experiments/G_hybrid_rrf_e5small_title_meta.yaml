@@ -1,0 +1,6 @@
+# Híbrido dentro de Qdrant: HNSW denso (e5-small) + BM25 sparse (Modifier.IDF), fusión RRF
+run_id: G_hybrid_rrf_e5small_title_meta
+collection: aurum_exp_g
+text_mode: title_meta
+embedding: {model_id: intfloat/multilingual-e5-small, query_prefix: "query: ", doc_prefix: "passage: ", normalize: true, max_seq_length: 128}
+search: {hybrid: true, fusion: rrf, prefetch_limit: 50}

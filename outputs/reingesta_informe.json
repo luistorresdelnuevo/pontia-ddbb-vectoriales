@@ -1,0 +1,46 @@
+{
+  "collection": "aurum_exp_reingesta",
+  "expected": 15000,
+  "passes": [
+    {
+      "pass": 1,
+      "batch_size": 256,
+      "created": true,
+      "count_before": 0,
+      "points_written": 15000,
+      "count_after": 15000,
+      "snapshot_hash": "b164c46b144e01ddaa36ea4d9f7c552cf67742c31207d5826c160f4930d73967",
+      "scrolled_points": 15000,
+      "ingest_seconds": 9.72,
+      "status": "green"
+    },
+    {
+      "pass": 2,
+      "batch_size": 256,
+      "created": false,
+      "count_before": 15000,
+      "points_written": 15000,
+      "count_after": 15000,
+      "snapshot_hash": "b164c46b144e01ddaa36ea4d9f7c552cf67742c31207d5826c160f4930d73967",
+      "scrolled_points": 15000,
+      "ingest_seconds": 10.49,
+      "status": "green"
+    },
+    {
+      "pass": 3,
+      "batch_size": 100,
+      "created": false,
+      "count_before": 15000,
+      "points_written": 15000,
+      "count_after": 15000,
+      "snapshot_hash": "b164c46b144e01ddaa36ea4d9f7c552cf67742c31207d5826c160f4930d73967",
+      "scrolled_points": 15000,
+      "ingest_seconds": 11.5,
+      "status": "green"
+    }
+  ],
+  "count_stable": true,
+  "count_matches_catalog": true,
+  "state_stable": true,
+  "idempotent": true
+}

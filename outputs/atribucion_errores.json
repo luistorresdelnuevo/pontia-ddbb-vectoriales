@@ -1,0 +1,354 @@
+{
+  "collection": "aurum_products",
+  "cases": [
+    {
+      "layer": "representación",
+      "query_id": "38249",
+      "query_text": "estantes sin taladro habitacion",
+      "ann_equals_exact": true,
+      "label_legend": "E/S/C/I = juicio ESCI; '-' = sin juicio (cuenta como 0 en nDCG)",
+      "ndcg_at_10_dense": 0.4011,
+      "ndcg_at_10_bm25": 0.6809,
+      "ndcg_at_10_hybrid_rrf": 0.6146,
+      "judgments": {
+        "E": 30,
+        "S": 5,
+        "C": 1,
+        "I": 4
+      },
+      "exact_top10_original_catalog": [
+        {
+          "rank": 1,
+          "score": 0.8716,
+          "label": "-",
+          "title": "La buena cocina sin sal"
+        },
+        {
+          "rank": 2,
+          "score": 0.8595,
+          "label": "-",
+          "title": "McFly - Nowhere Left To Run"
+        },
+        {
+          "rank": 3,
+          "score": 0.8586,
+          "label": "-",
+          "title": "Máscaras sin nombre"
+        },
+        {
+          "rank": 4,
+          "score": 0.8585,
+          "label": "E",
+          "title": "DUFU Estanteria Ducha de Esquina para Baño Sin Taladro Adhesivo No Daña Pared ​Estantería Ducha Baño SUS304 y ABS Inoxidable Organizador Estanteria de Baño Muebles Triángulo 2 Piezas Plata"
+        },
+        {
+          "rank": 5,
+          "score": 0.8579,
+          "label": "E",
+          "title": "KES Estanteria Baño sin Taladro Baldas Pared sin Agujero con Orificio para el Cable del Cargador Estanterias Baño Adhesivas 2 Piezas Aluminio Plata, BSC410S15-P2"
+        },
+        {
+          "rank": 6,
+          "score": 0.8575,
+          "label": "E",
+          "title": "Yuforest-Estantería Flotantes Negro Baldas,Estante de Exhibición Colgante,Estantes Ducha Pared Sin Taladro para Baño,El diseño de Colgar en la Pared facilita el Almacenamiento de artículos"
+        },
+        {
+          "rank": 7,
+          "score": 0.8562,
+          "label": "E",
+          "title": "Lonvii Estantes Ducha sin Taladro Cesta Estanteria Baño Acero Inoxidable Cepillado Almacenamiento Organizador con Dos Ganchos"
+        },
+        {
+          "rank": 8,
+          "score": 0.8554,
+          "label": "E",
+          "title": "Cesta Ducha sin Taladro，Estanteria Ducha Plastico，Cesto Ropa de Lavandería Plegable，Cesta Almacenaje con Asa"
+        },
+        {
+          "rank": 9,
+          "score": 0.8551,
+          "label": "-",
+          "title": "Lawless Darkness [Vinilo]"
+        },
+        {
+          "rank": 10,
+          "score": 0.854,
+          "label": "-",
+          "title": "mDesign AFFIXX Estantes de cocina para lavavajillas, estropajos, etc. – Estantería metálica de pared autoadhesiva – Balda para cocina sin taladro – Color: plateado"
+        }
+      ],
+      "best_exact_labelled_E": [
+        {
+          "rank_exact": 4,
+          "score": 0.8585,
+          "title": "DUFU Estanteria Ducha de Esquina para Baño Sin Taladro Adhesivo No Daña Pared ​Estantería Ducha Baño SUS304 y ABS Inoxidable Organizador Estanteria de Baño Muebles Triángulo 2 Piezas Plata"
+        },
+        {
+          "rank_exact": 5,
+          "score": 0.8579,
+          "title": "KES Estanteria Baño sin Taladro Baldas Pared sin Agujero con Orificio para el Cable del Cargador Estanterias Baño Adhesivas 2 Piezas Aluminio Plata, BSC410S15-P2"
+        },
+        {
+          "rank_exact": 6,
+          "score": 0.8575,
+          "title": "Yuforest-Estantería Flotantes Negro Baldas,Estante de Exhibición Colgante,Estantes Ducha Pared Sin Taladro para Baño,El diseño de Colgar en la Pared facilita el Almacenamiento de artículos"
+        }
+      ]
+    },
+    {
+      "layer": "representación",
+      "query_id": "33633",
+      "query_text": "disfraz halloween talla grande hombre",
+      "ann_equals_exact": true,
+      "label_legend": "E/S/C/I = juicio ESCI; '-' = sin juicio (cuenta como 0 en nDCG)",
+      "ndcg_at_10_dense": 0.0877,
+      "ndcg_at_10_bm25": 0.0728,
+      "ndcg_at_10_hybrid_rrf": 0.1438,
+      "judgments": {
+        "E": 1,
+        "S": 3,
+        "C": 2,
+        "I": 10
+      },
+      "exact_top10_original_catalog": [
+        {
+          "rank": 1,
+          "score": 0.8929,
+          "label": "-",
+          "title": "Wonder - Disfraz de mujer maravilla de halloween para mujer, talla XS (889897_XS)"
+        },
+        {
+          "rank": 2,
+          "score": 0.8845,
+          "label": "-",
+          "title": "Larga Capa de Vampiro Diablo de Terciopelo con Capucha para Disfraz de Fiesta Halloween y Carnaval,Talla Unica,para Adulto Mujeres Hombres (Negra)"
+        },
+        {
+          "rank": 3,
+          "score": 0.884,
+          "label": "-",
+          "title": "Fun Shack Peluca Blanca y Negra de la Villana de los Dalmatas, Disfraz Halloween Mujer Disponible en Talla Única"
+        },
+        {
+          "rank": 4,
+          "score": 0.8777,
+          "label": "-",
+          "title": "Halloween - Disfraz de Vampiresa gótica para niña, Talla L infantil 8-10 años (Rubie's 881029-L)"
+        },
+        {
+          "rank": 5,
+          "score": 0.8758,
+          "label": "-",
+          "title": "niños y niñas Salvador Dali Money Heist The Paper House Overol Monos para Disfraces de Halloween,la Casa de Clown Disfraz de Cosplay con Capucha y máscara para Unisex"
+        },
+        {
+          "rank": 6,
+          "score": 0.8746,
+          "label": "-",
+          "title": "Oyria Disfraz de Cosplay Unisex para niños La Casa De Papel con máscara Salvador Dali Traje de una Pieza Traje Rojo Sudadera con Capucha Mono Disfraz de Fiesta de Halloween para niño, 115 cm"
+        },
+        {
+          "rank": 7,
+          "score": 0.8732,
+          "label": "-",
+          "title": "Guirca- Disfraz adulta súperstar, Talla 38-40 (80841.0)"
+        },
+        {
+          "rank": 8,
+          "score": 0.8722,
+          "label": "-",
+          "title": "WIDMANN Widman - Disfraz de Navidad para mujer, talla L (35113)"
+        },
+        {
+          "rank": 9,
+          "score": 0.8712,
+          "label": "S",
+          "title": "New Largo Capa con Capucha Terciopelo Disfraz de Halloween para Mujeres Hombres Halloween Fiesta Disfraces"
+        },
+        {
+          "rank": 10,
+          "score": 0.8695,
+          "label": "-",
+          "title": "LOLANTA Traje de Hombre de Hago de Oz para Niñas Traje de Hombre de Hojalata Traje Hacha Halloween Disfraz de Disfraz de Plata"
+        }
+      ],
+      "best_exact_labelled_E": [
+        {
+          "rank_exact": 275,
+          "score": 0.8319,
+          "title": "Blusa Mujer Sexy,BBestseller Camiseta de Otoño e Invierno Manga Larga con Estampado de Fantasmas y Estampado Fantasma de Halloween para Mujer"
+        }
+      ]
+    },
+    {
+      "layer": "índice",
+      "collection": "aurum_exp_fid_m16",
+      "query_text": "Apple iPhone 7 128GB - Oro Rosa - Desbloqueado (Reacondicionado)",
+      "exact_top3": [
+        {
+          "score": 0.9433,
+          "title": "Apple iPhone 7 128GB - Oro Rosa - Desbloqueado (Reacondicionado)"
+        },
+        {
+          "score": 0.9147,
+          "title": "Apple iPhone 7 Plus 128GB Oro Rosa (Reacondicionado)"
+        },
+        {
+          "score": 0.9136,
+          "title": "Apple iPhone 7 Plus 128GB Oro (Reacondicionado)"
+        }
+      ],
+      "hnsw_by_ef": {
+        "64": {
+          "overlap_at_10": 0.0,
+          "top3": [
+            {
+              "score": 0.8653,
+              "title": "Narrativa completa (Colección Oro)"
+            },
+            {
+              "score": 0.865,
+              "title": "Invasion A La Tierra - Bd [Blu-ray]"
+            },
+            {
+              "score": 0.863,
+              "title": "Matabi Evolution - Pulverizador de Mochila de Presión Retenida, 16 L"
+            }
+          ]
+        },
+        "128": {
+          "overlap_at_10": 1.0,
+          "top3": [
+            {
+              "score": 0.9433,
+              "title": "Apple iPhone 7 128GB - Oro Rosa - Desbloqueado (Reacondicionado)"
+            },
+            {
+              "score": 0.9147,
+              "title": "Apple iPhone 7 Plus 128GB Oro Rosa (Reacondicionado)"
+            },
+            {
+              "score": 0.9136,
+              "title": "Apple iPhone 7 Plus 128GB Oro (Reacondicionado)"
+            }
+          ]
+        }
+      },
+      "final_ef": 128,
+      "final_ef_losses": {
+        "n_queries": 208,
+        "queries_with_loss": 11,
+        "lost_items": 16,
+        "max_gap_to_hnsw_10th": 0.013,
+        "max_score_lost": 0.8827,
+        "examples": [
+          {
+            "query": "Docto Who - The Fourth Doctor's Sonic Screwdriver with Sound FX",
+            "rank_exact": 3,
+            "score_exact": 0.8218,
+            "gap_to_hnsw_10th": 0.013,
+            "title": "IMITOYS Mi Primer Set Doctora"
+          },
+          {
+            "query": "Close Up Póster The Big Lebowski - Citas (91,5cm x 30cm) + 1 póster Sorpresa de Regalo",
+            "rank_exact": 4,
+            "score_exact": 0.8827,
+            "gap_to_hnsw_10th": 0.0069,
+            "title": "La Gran Apuesta [Blu-ray]"
+          },
+          {
+            "query": "Miwaimao DNB1144 Fader Panel DAH2427 DAH2426 DJM800 DJM-800 FOR Pioneer Faceplate",
+            "rank_exact": 3,
+            "score_exact": 0.8408,
+            "gap_to_hnsw_10th": 0.0068,
+            "title": "CS-DHB001MC Batería 1100mAh Compatible con [dji] Osmo, Osmo Handheld 4K Camera, Zenmuse X3, Zenmuse X5, Zenmuse X5R sustituye HB01, para HB01-522365"
+          },
+          {
+            "query": "Mando de Garaje Universal HR MATIC FOR4M2",
+            "rank_exact": 4,
+            "score_exact": 0.8449,
+            "gap_to_hnsw_10th": 0.0064,
+            "title": "FUNDA CORDURA AUTO-REV. 2' - 4' 61007"
+          },
+          {
+            "query": "Mando de Garaje Universal HR MATIC FOR4M2",
+            "rank_exact": 5,
+            "score_exact": 0.8439,
+            "gap_to_hnsw_10th": 0.0054,
+            "title": "Manuel Gil Jugador Madera Atletico con Refuerzo Lateral 14mm"
+          }
+        ]
+      }
+    },
+    {
+      "layer": "datos / filtros",
+      "workload_id": "FILTER-002",
+      "query_text": "tableta ligera para estudiar y tomar apuntes",
+      "brand": "Apple",
+      "all_brand_ok": true,
+      "results_whose_title_lacks_brand": [
+        {
+          "rank": 4,
+          "brand": "Apple",
+          "score": 0.2,
+          "title": "Altavoz portátil Beats Pill+ - Negro"
+        }
+      ],
+      "brand_variants": {
+        "Einhell": {
+          "variants_in_catalog": [
+            "Einhell"
+          ],
+          "count": 30
+        },
+        "Apple": {
+          "variants_in_catalog": [
+            "Apple"
+          ],
+          "count": 100
+        },
+        "NIKE": {
+          "variants_in_catalog": [
+            "NIKE"
+          ],
+          "count": 295
+        },
+        "SAMSUNG": {
+          "variants_in_catalog": [
+            "SAMSUNG"
+          ],
+          "count": 155
+        }
+      },
+      "catalog_null_brand": 659
+    },
+    {
+      "layer": "persistencia / consistencia",
+      "batch_wait_false": {
+        "n_points": 3000,
+        "ack_ms": 990.99,
+        "visible_right_after_ack": 0,
+        "all_visible_after_s": 0.0602,
+        "attempts": 14,
+        "remaining_after_cleanup": 0
+      },
+      "single_point": {
+        "wait_false": {
+          "visible_immediately": true,
+          "visible_after_s": 0.0016,
+          "attempts": 1,
+          "call_ms": 5.2
+        },
+        "wait_true": {
+          "visible_immediately": true,
+          "visible_after_s": 0.0015,
+          "attempts": 1,
+          "call_ms": 7.27
+        }
+      },
+      "events_idempotent": true,
+      "events_state_matches_expected": true
+    }
+  ]
+}

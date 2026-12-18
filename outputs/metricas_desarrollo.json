@@ -1,0 +1,179 @@
+{
+  "ndcg_at_10": 0.6012,
+  "recall_at_10": 0.2308,
+  "mrr_at_10": 0.8906,
+  "latency_p50_ms": 20.78,
+  "latency_p95_ms": 25.832,
+  "latency_detail": {
+    "encode_ms_p50": 16.168,
+    "encode_ms_p95": 21.113,
+    "search_ms_p50": 4.514,
+    "search_ms_p95": 5.006,
+    "total_ms_p50": 20.78,
+    "total_ms_p95": 25.832,
+    "warmup": 10,
+    "repeats": 20,
+    "n_queries": 8,
+    "n_samples": 160,
+    "seed": 7
+  },
+  "relevance_contract": {
+    "ndcg_gain": "lineal E=3,S=2,C=1,I=0; no juzgado=0",
+    "recall_mrr_relevant_labels": [
+      "E",
+      "S"
+    ]
+  },
+  "judged_at_10": 0.6,
+  "ann_overlap_at_10_vs_exact": 1.0,
+  "exact_oracle": {
+    "ndcg_at_10": 0.6012384039202416,
+    "recall_at_10": 0.23075470676277127,
+    "mrr_at_10": 0.890625,
+    "judged_at_10": 0.6
+  },
+  "per_query": {
+    "13357": {
+      "ndcg_at_10": 0.7764529090667843,
+      "recall_at_10": 0.25806451612903225,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.8
+    },
+    "18868": {
+      "ndcg_at_10": 0.3056242561225418,
+      "recall_at_10": 0.2222222222222222,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.3
+    },
+    "28703": {
+      "ndcg_at_10": 0.6994739030813919,
+      "recall_at_10": 0.15384615384615385,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.6
+    },
+    "31224": {
+      "ndcg_at_10": 0.4505324149102285,
+      "recall_at_10": 0.2,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.3
+    },
+    "33633": {
+      "ndcg_at_10": 0.1437660570226353,
+      "recall_at_10": 0.25,
+      "mrr_at_10": 0.125,
+      "judged_at_10": 0.2
+    },
+    "38249": {
+      "ndcg_at_10": 0.6145870006788592,
+      "recall_at_10": 0.17142857142857143,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.6
+    },
+    "43240": {
+      "ndcg_at_10": 0.8194706904794918,
+      "recall_at_10": 0.2571428571428571,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 1.0
+    },
+    "61533": {
+      "ndcg_at_10": 1.0,
+      "recall_at_10": 0.3333333333333333,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 1.0
+    }
+  },
+  "eval_query_robustness_overlap": {
+    "EVAL-100455": {
+      "direct~context": 0.5,
+      "direct~semantic": 0.0,
+      "context~semantic": 0.0
+    },
+    "EVAL-101352": {
+      "direct~context": 0.5,
+      "direct~semantic": 0.0,
+      "context~semantic": 0.0
+    },
+    "EVAL-93437": {
+      "direct~context": 0.1,
+      "direct~semantic": 0.0,
+      "context~semantic": 0.3
+    },
+    "EVAL-96202": {
+      "direct~context": 0.5,
+      "direct~semantic": 0.4,
+      "context~semantic": 0.6
+    }
+  },
+  "filtered_queries_all_brand_ok": true,
+  "config": {
+    "run_id": "final",
+    "retriever": "dense",
+    "catalog": "full",
+    "collection": "aurum_products",
+    "text_mode": "title_meta",
+    "ingest_batch_size": 256,
+    "min_relevant_grade": 2,
+    "embedding": {
+      "model_id": "intfloat/multilingual-e5-small",
+      "query_prefix": "query: ",
+      "doc_prefix": "passage: ",
+      "normalize": true,
+      "batch_size": 64,
+      "max_seq_length": 128
+    },
+    "index": {
+      "distance": "cosine",
+      "hnsw_m": 16,
+      "ef_construct": 128,
+      "full_scan_threshold": 1000,
+      "indexing_threshold": 1000,
+      "quantization": "none"
+    },
+    "search": {
+      "hnsw_ef": 128,
+      "top_k": 10,
+      "hybrid": true,
+      "fusion": "rrf",
+      "prefetch_limit": 50
+    },
+    "dedup": {
+      "candidates": 5,
+      "min_score": 0.9,
+      "min_lexical": 0.8,
+      "strip_seller_suffix": true
+    }
+  },
+  "collection_status": {
+    "collection": "aurum_products",
+    "status": "green",
+    "optimizer_status": "ok",
+    "points_count": 15000,
+    "indexed_vectors_count": 30000,
+    "segments_count": 2,
+    "hnsw_config": {
+      "m": 16,
+      "ef_construct": 128,
+      "full_scan_threshold": 1000,
+      "max_indexing_threads": 0,
+      "on_disk": false,
+      "payload_m": null,
+      "inline_storage": null
+    },
+    "payload_schema": {
+      "brand": "keyword",
+      "product_id": "keyword",
+      "catalog_version": "integer",
+      "brand_norm": "keyword",
+      "active": "bool"
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "qdrant_client": "1.18",
+    "sentence_transformers": "5.7.0",
+    "qdrant_server": "1.18.2"
+  }
+}

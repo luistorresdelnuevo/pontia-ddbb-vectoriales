@@ -1,0 +1,120 @@
+{
+  "run_id": "C_e5small_full_clean",
+  "retriever": "dense",
+  "model_id": "intfloat/multilingual-e5-small",
+  "hybrid": false,
+  "text_mode": "full_clean",
+  "ndcg_at_10": 0.5537765815337603,
+  "recall_at_10": 0.22727953050533697,
+  "mrr_at_10": 0.703125,
+  "judged_at_10": 0.5750000000000001,
+  "exact_oracle": {
+    "ndcg_at_10": 0.5537765815337603,
+    "recall_at_10": 0.22727953050533697,
+    "mrr_at_10": 0.703125,
+    "judged_at_10": 0.5750000000000001
+  },
+  "per_query": {
+    "13357": {
+      "ndcg_at_10": 0.664774432951685,
+      "recall_at_10": 0.22580645161290322,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.7
+    },
+    "18868": {
+      "ndcg_at_10": 0.39703370703970414,
+      "recall_at_10": 0.4444444444444444,
+      "mrr_at_10": 0.5,
+      "judged_at_10": 0.5
+    },
+    "28703": {
+      "ndcg_at_10": 0.8389574121760601,
+      "recall_at_10": 0.20512820512820512,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.8
+    },
+    "31224": {
+      "ndcg_at_10": 0.4883325062104769,
+      "recall_at_10": 0.26666666666666666,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 0.4
+    },
+    "33633": {
+      "ndcg_at_10": 0.0,
+      "recall_at_10": 0.0,
+      "mrr_at_10": 0.0,
+      "judged_at_10": 0.0
+    },
+    "38249": {
+      "ndcg_at_10": 0.1356854453911663,
+      "recall_at_10": 0.05714285714285714,
+      "mrr_at_10": 0.125,
+      "judged_at_10": 0.2
+    },
+    "43240": {
+      "ndcg_at_10": 0.9054291485009893,
+      "recall_at_10": 0.2857142857142857,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 1.0
+    },
+    "61533": {
+      "ndcg_at_10": 1.0,
+      "recall_at_10": 0.3333333333333333,
+      "mrr_at_10": 1.0,
+      "judged_at_10": 1.0
+    }
+  },
+  "elapsed_seconds": 36.4,
+  "ingest": {
+    "collection": "aurum_exp_c",
+    "created": false,
+    "hybrid_sparse_bm25": false,
+    "count_before": 15000,
+    "points_written": 15000,
+    "count_after": 15000,
+    "expected": 15000,
+    "encode_seconds": 1299.95,
+    "ingest_seconds": 9.99,
+    "status": {
+      "collection": "aurum_exp_c",
+      "status": "green",
+      "optimizer_status": "ok",
+      "points_count": 15000,
+      "indexed_vectors_count": 15000,
+      "segments_count": 2,
+      "hnsw_config": {
+        "m": 16,
+        "ef_construct": 128,
+        "full_scan_threshold": 1000,
+        "max_indexing_threads": 0,
+        "on_disk": false,
+        "payload_m": null,
+        "inline_storage": null
+      },
+      "payload_schema": {
+        "brand": "keyword",
+        "product_id": "keyword",
+        "catalog_version": "integer",
+        "active": "bool",
+        "brand_norm": "keyword"
+      },
+      "exact_count": 15000,
+      "wait_seconds": 8.105,
+      "wait_attempts": 9
+    }
+  },
+  "ann_overlap_at_10_vs_exact": 0.9875,
+  "latency": {
+    "encode_ms_p50": 15.672,
+    "encode_ms_p95": 21.306,
+    "search_ms_p50": 3.156,
+    "search_ms_p95": 3.648,
+    "total_ms_p50": 18.798,
+    "total_ms_p95": 24.69,
+    "warmup": 10,
+    "repeats": 20,
+    "n_queries": 8,
+    "n_samples": 160,
+    "seed": 7
+  }
+}

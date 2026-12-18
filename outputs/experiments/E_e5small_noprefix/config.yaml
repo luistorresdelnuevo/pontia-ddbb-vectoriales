@@ -1,0 +1,32 @@
+run_id: E_e5small_noprefix
+retriever: dense
+catalog: full
+collection: aurum_exp_e
+text_mode: title_meta
+ingest_batch_size: 256
+min_relevant_grade: 2
+embedding:
+  model_id: intfloat/multilingual-e5-small
+  query_prefix: ''
+  doc_prefix: ''
+  normalize: true
+  batch_size: 64
+  max_seq_length: 128
+index:
+  distance: cosine
+  hnsw_m: 16
+  ef_construct: 128
+  full_scan_threshold: 1000
+  indexing_threshold: 1000
+  quantization: none
+search:
+  hnsw_ef: 128
+  top_k: 10
+  hybrid: false
+  fusion: rrf
+  prefetch_limit: 50
+dedup:
+  candidates: 5
+  min_score: 0.9
+  min_lexical: 0.8
+  strip_seller_suffix: true

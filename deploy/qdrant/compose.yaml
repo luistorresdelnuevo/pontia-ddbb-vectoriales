@@ -1,0 +1,22 @@
+# Los nombres se pueden cambiar por variables (p. ej. para una prueba aislada); por defecto, los de siempre.
+name: ${AURUM_COMPOSE_PROJECT:-aurum-qdrant}
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.18.2
+    container_name: ${AURUM_QDRANT_CONTAINER:-aurum-qdrant}
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - aurum-qdrant-data:/qdrant/storage
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  aurum-qdrant-data:
+    name: ${AURUM_QDRANT_VOLUME:-aurum-qdrant-data}

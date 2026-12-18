@@ -1,0 +1,4 @@
+run_id: C_e5small_full_clean
+collection: aurum_exp_c
+text_mode: full_clean
+embedding: {model_id: intfloat/multilingual-e5-small, query_prefix: "query: ", doc_prefix: "passage: ", normalize: true, max_seq_length: 256}

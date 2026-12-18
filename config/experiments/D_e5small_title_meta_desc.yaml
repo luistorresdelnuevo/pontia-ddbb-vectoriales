@@ -1,0 +1,4 @@
+run_id: D_e5small_title_meta_desc
+collection: aurum_exp_d
+text_mode: title_meta_desc
+embedding: {model_id: intfloat/multilingual-e5-small, query_prefix: "query: ", doc_prefix: "passage: ", normalize: true, max_seq_length: 256}

@@ -1,0 +1,5 @@
+# Igual que B pero sin los prefijos de E5: aísla el efecto de los prefijos
+run_id: E_e5small_noprefix
+collection: aurum_exp_e
+text_mode: title_meta
+embedding: {model_id: intfloat/multilingual-e5-small, query_prefix: "", doc_prefix: "", normalize: true, max_seq_length: 128}

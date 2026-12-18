@@ -1,0 +1,8 @@
+run_id,retriever,model_id,text_mode,ndcg_at_10,recall_at_10,mrr_at_10,judged_at_10,ann_overlap_vs_exact,encode_s_catalog,search_p50_ms,total_p50_ms
+A_bm25_title_meta,bm25,bm25,title_meta,0.5291,0.1765,0.8125,0.55,,,,
+B_e5small_title_meta,dense,intfloat/multilingual-e5-small,title_meta,0.5564,0.2232,0.7951,0.55,1.0,419.87,3.165,18.758
+C_e5small_full_clean,dense,intfloat/multilingual-e5-small,full_clean,0.5538,0.2273,0.7031,0.575,0.9875,1299.95,3.156,18.798
+D_e5small_title_meta_desc,dense,intfloat/multilingual-e5-small,title_meta_desc,0.5844,0.2146,0.8125,0.562,1.0,1138.81,3.217,19.582
+E_e5small_noprefix,dense,intfloat/multilingual-e5-small,title_meta,0.3725,0.1656,0.5908,0.363,1.0,363.74,3.183,17.989
+F_e5base_title_meta,dense,intfloat/multilingual-e5-base,title_meta,0.5628,0.2481,0.9167,0.575,1.0,1323.17,4.25,57.932
+G_hybrid_rrf_e5small_title_meta,hybrid_rrf,intfloat/multilingual-e5-small,title_meta,0.6004,0.2308,0.8906,0.6,1.0,419.87,4.369,19.989
